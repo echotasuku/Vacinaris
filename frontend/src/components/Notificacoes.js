@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { 
   FaArrowLeft, FaTimes, FaTrash, FaExclamationTriangle, 
-  FaCalendarAlt, FaUndo, FaCheck, FaExternalLinkAlt
+  FaCalendarAlt, FaUndo, FaCheck, FaExternalLinkAlt,
+  FaBell, FaInfoCircle
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -60,23 +61,17 @@ const Notificacoes = () => {
     }
   };
 
-  // ✅ CORREÇÃO DEFINITIVA: Extrai APENAS o número do LOTE
   const irParaEstoque = () => {
     const params = new URLSearchParams();
     const mensagem = modal.notif?.mensagem || '';
 
-    // Tenta extrair o LOTE (Ex: "Lote 011", "Lote A-123", "Lote 2024/1234-01")
     const matchLote = mensagem.match(/Lote\s+([A-Za-z0-9\-\/]+)/i);
 
     if (matchLote && matchLote[1]) {
       const numeroLote = matchLote[1].trim();
-      
-      // ✅ ENVIA APENAS O NÚMERO DO LOTE
       params.set('busca', numeroLote);
       params.set('lote', numeroLote);
     } else {
-      // Se não tiver "Lote" na mensagem (notificações antigas), 
-      // não envia nada para não poluir a busca
       console.warn('Notificação sem número de lote:', mensagem);
       params.set('busca', '');
     }
@@ -137,11 +132,29 @@ const Notificacoes = () => {
     }
   };
 
-  const getIcone = (tipo) => {
+  const getTipoNotificacao = (tipo) => {
     switch (tipo) {
-      case 'estoque_baixo': return <FaExclamationTriangle className="icone-alerta estoque-baixo" />;
-      case 'validade_proxima': return <FaCalendarAlt className="icone-alerta validade-proxima" />;
-      default: return null;
+      case 'estoque_baixo':
+        return {
+          titulo: 'Estoque Baixo',
+          icone: <FaExclamationTriangle />,
+          cor: 'danger',
+          descricao: 'A quantidade em estoque está abaixo do recomendado. Reponha o produto o quanto antes.'
+        };
+      case 'validade_proxima':
+        return {
+          titulo: 'Validade Próxima',
+          icone: <FaCalendarAlt />,
+          cor: 'warning',
+          descricao: 'Esta vacina está próxima do vencimento. Verifique o estoque e tome as providências necessárias.'
+        };
+      default:
+        return {
+          titulo: 'Alerta do Sistema',
+          icone: <FaBell />,
+          cor: 'info',
+          descricao: 'Verifique as informações no estoque.'
+        };
     }
   };
 
@@ -149,129 +162,229 @@ const Notificacoes = () => {
     buscarNotificacoes();
   }, [buscarNotificacoes]);
 
+  const notificacoesAtivas = notificacoes.filter(n => !n.ignorada);
+  const notificacoesIgnoradas = notificacoes.filter(n => n.ignorada);
+
   return (
     <div className="notificacoes-container">
+      {/* ===== HEADER MODERNO ===== */}
       <div className="notificacoes-header">
-        <button className="btn-voltar" onClick={() => navigate('/home')}>
-          <FaArrowLeft /> Voltar
-        </button>
-        <h1>Todos os Alertas</h1>
-        <button className="btn-limpar" onClick={limparIgnorados}>
-          <FaTrash /> Limpar ignoradas
-        </button>
+        <div className="header-top">
+          <button className="btn-voltar" onClick={() => navigate('/home')}>
+            <FaArrowLeft /> Voltar
+          </button>
+          <h1>
+            <FaBell className="header-icon" />
+            Central de Notificações
+          </h1>
+          {notificacoesIgnoradas.length > 0 && (
+            <button className="btn-limpar" onClick={limparIgnorados}>
+              <FaTrash /> Limpar Ignoradas ({notificacoesIgnoradas.length})
+            </button>
+          )}
+        </div>
+        
+        <div className="header-stats">
+          <div className="stat-card">
+            <div className="stat-number">{notificacoesAtivas.length}</div>
+            <div className="stat-label">Ativas</div>
+          </div>
+          <div className="stat-card ignoradas">
+            <div className="stat-number">{notificacoesIgnoradas.length}</div>
+            <div className="stat-label">Ignoradas</div>
+          </div>
+          <div className="stat-card total">
+            <div className="stat-number">{notificacoes.length}</div>
+            <div className="stat-label">Total</div>
+          </div>
+        </div>
       </div>
 
+      {/* ===== LISTA DE NOTIFICAÇÕES ===== */}
       <div className="notificacoes-list">
         {loading ? (
-          <div className="loading">Carregando...</div>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p>Carregando notificações...</p>
+          </div>
         ) : notificacoes.length === 0 ? (
           <div className="empty-state">
-            <FaExclamationTriangle className="empty-icon" />
-            <p>Nenhum alerta no momento</p>
+            <div className="empty-icon-wrapper">
+              <FaBell className="empty-icon" />
+            </div>
+            <h3>Tudo limpo! 🎉</h3>
+            <p>Não há alertas ou notificações no momento.</p>
           </div>
         ) : (
-          notificacoes.map((n) => (
-            <div 
-              key={n.id} 
-              className={`notificacao-card ${n.lida ? 'lida' : ''} ${n.ignorada ? 'ignorada' : ''}`}
-              onClick={() => abrirDetalhes(n)}
-              style={{ cursor: 'pointer' }}
-            >
-              <div className="notificacao-content">
-                <div className="notificacao-icone">{getIcone(n.tipo)}</div>
-                <div className="notificacao-info">
-                  <p className="notificacao-mensagem">{n.mensagem}</p>
-                  <div className="notificacao-badges">
-                    {n.lida && <span className="badge-lida">Lida</span>}
-                    {n.ignorada && <span className="badge-ignorada">IGNORADA</span>}
-                  </div>
-                </div>
+          <>
+            {/* Notificações Ativas */}
+            {notificacoesAtivas.length > 0 && (
+              <div className="notificacoes-section">
+                <h2 className="section-title">
+                  <FaBell /> Notificações Ativas
+                </h2>
+                {notificacoesAtivas.map((n) => {
+                  const tipo = getTipoNotificacao(n.tipo);
+                  return (
+                    <div 
+                      key={n.id} 
+                      className={`notificacao-card ${tipo.cor} ${n.lida ? 'lida' : ''}`}
+                      onClick={() => abrirDetalhes(n)}
+                    >
+                      <div className="card-icon-wrapper">
+                        {tipo.icone}
+                      </div>
+                      <div className="card-content">
+                        <div className="card-header">
+                          <h3 className="card-title">{tipo.titulo}</h3>
+                          {n.lida && <span className="badge-lida"><FaCheck /> Lida</span>}
+                        </div>
+                        <p className="card-message">{n.mensagem}</p>
+                        <div className="card-footer">
+                          <span className="card-date">
+                            {new Date(n.created_at || Date.now()).toLocaleDateString('pt-BR')}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="card-actions">
+                        {!n.lida && !String(n.id).startsWith('alerta-') && (
+                          <button 
+                            className="btn-action btn-mark-read" 
+                            onClick={(e) => marcarLida(n.id, e)} 
+                            title="Marcar como lida"
+                          >
+                            <FaCheck />
+                          </button>
+                        )}
+                        <button 
+                          className="btn-action btn-ignore" 
+                          onClick={(e) => handleIgnorar(n.mensagem, e)} 
+                          title="Ignorar"
+                        >
+                          <FaTimes />
+                        </button>
+                        {!String(n.id).startsWith('alerta-') && (
+                          <button 
+                            className="btn-action btn-delete" 
+                            onClick={(e) => excluir(n.id, e)} 
+                            title="Excluir"
+                          >
+                            <FaTrash />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              
-              <div className="notificacao-acoes">
-                {!n.lida && !String(n.id).startsWith('alerta-') && (
-                  <button className="btn-acao" onClick={(e) => marcarLida(n.id, e)} title="Marcar como lida">
-                    <FaCheck />
-                  </button>
-                )}
-                <button className="btn-acao" onClick={(e) => n.ignorada ? handleDesIgnorar(n.mensagem, e) : handleIgnorar(n.mensagem, e)} title={n.ignorada ? 'Desfazer' : 'Ignorar'}>
-                  {n.ignorada ? <FaUndo /> : <FaTimes />}
-                </button>
-                {!String(n.id).startsWith('alerta-') && (
-                  <button className="btn-acao" onClick={(e) => excluir(n.id, e)} title="Excluir">
-                    <FaTrash />
-                  </button>
-                )}
+            )}
+
+            {/* Notificações Ignoradas */}
+            {notificacoesIgnoradas.length > 0 && (
+              <div className="notificacoes-section">
+                <h2 className="section-title ignored">
+                  <FaTimes /> Ignoradas
+                </h2>
+                {notificacoesIgnoradas.map((n) => {
+                  const tipo = getTipoNotificacao(n.tipo);
+                  return (
+                    <div 
+                      key={n.id} 
+                      className={`notificacao-card ${tipo.cor} ignorada`}
+                      onClick={() => abrirDetalhes(n)}
+                    >
+                      <div className="card-icon-wrapper">
+                        {tipo.icone}
+                      </div>
+                      <div className="card-content">
+                        <div className="card-header">
+                          <h3 className="card-title">{tipo.titulo}</h3>
+                          <span className="badge-ignored"><FaUndo /> Ignorada</span>
+                        </div>
+                        <p className="card-message">{n.mensagem}</p>
+                      </div>
+                      <div className="card-actions">
+                        <button 
+                          className="btn-action btn-restore" 
+                          onClick={(e) => handleDesIgnorar(n.mensagem, e)} 
+                          title="Restaurar"
+                        >
+                          <FaUndo />
+                        </button>
+                        {!String(n.id).startsWith('alerta-') && (
+                          <button 
+                            className="btn-action btn-delete" 
+                            onClick={(e) => excluir(n.id, e)} 
+                            title="Excluir permanentemente"
+                          >
+                            <FaTrash />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          ))
+            )}
+          </>
         )}
       </div>
 
+      {/* ===== MODAL MODERNO ===== */}
       {modal.aberto && modal.notif && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.5)', display: 'flex',
-          alignItems: 'center', justifyContent: 'center', zIndex: 9999
-        }} onClick={fecharModal}>
-          <div style={{
-            background: 'white', padding: '28px', borderRadius: '12px',
-            maxWidth: '440px', width: '90%', boxShadow: '0 10px 40px rgba(0,0,0,0.25)'
-          }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onClick={fecharModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={fecharModal}>
+              <FaTimes />
+            </button>
             
-            <div style={{ textAlign: 'center', marginBottom: '16px' }}>
-              {modal.notif.tipo === 'validade_proxima' ? (
-                <FaCalendarAlt size={42} color="#f59e0b" />
-              ) : modal.notif.tipo === 'estoque_baixo' ? (
-                <FaExclamationTriangle size={42} color="#ef4444" />
-              ) : (
-                <FaExclamationTriangle size={42} color="#6b7280" />
-              )}
-            </div>
+            {(() => {
+              const tipo = getTipoNotificacao(modal.notif.tipo);
+              return (
+                <>
+                  <div className={`modal-header ${tipo.cor}`}>
+                    <div className="modal-icon">
+                      {tipo.icone}
+                    </div>
+                    <h2>{tipo.titulo}</h2>
+                  </div>
 
-            <h3 style={{ textAlign: 'center', margin: '0 0 12px 0', fontSize: '18px', color: '#1f2937' }}>
-              {modal.notif.tipo === 'validade_proxima' 
-                ? '⚠️ Validade Próxima' 
-                : modal.notif.tipo === 'estoque_baixo'
-                  ? '️ Estoque Baixo'
-                  : '️ Alerta do Sistema'}
-            </h3>
+                  <div className="modal-body">
+                    <div className="alert-info">
+                      <FaInfoCircle />
+                      <p>{tipo.descricao}</p>
+                    </div>
 
-            <p style={{ textAlign: 'center', fontSize: '15px', color: '#4b5563', margin: '0 0 20px 0', lineHeight: '1.5' }}>
-              {modal.notif.tipo === 'validade_proxima' 
-                ? 'Esta vacina está próxima do vencimento. Verifique o estoque e tome as providências necessárias.'
-                : modal.notif.tipo === 'estoque_baixo'
-                  ? 'A quantidade em estoque está abaixo do recomendado. Reponha o produto o quanto antes.'
-                  : 'Verifique as informações no estoque.'}
-            </p>
+                    <div className="alert-message">
+                      <strong>Detalhes:</strong>
+                      <p>{modal.notif.mensagem}</p>
+                    </div>
 
-            <p style={{ textAlign: 'center', fontWeight: '600', color: '#1f2937', padding: '12px', background: '#f3f4f6', borderRadius: '8px', margin: '0 0 24px 0', fontSize: '14px' }}>
-              {modal.notif.mensagem}
-            </p>
+                    <div className="alert-metadata">
+                      <span className="meta-item">
+                        <FaCalendarAlt /> 
+                        {new Date(modal.notif.created_at || Date.now()).toLocaleString('pt-BR')}
+                      </span>
+                      {modal.notif.lote && (
+                        <span className="meta-item">
+                          <FaExternalLinkAlt /> 
+                          Lote: {modal.notif.lote}
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button 
-                onClick={fecharModal}
-                style={{
-                  flex: 1, padding: '12px', border: 'none', borderRadius: '8px',
-                  background: '#e5e7eb', color: '#374151', fontSize: '14px',
-                  cursor: 'pointer', fontWeight: '500'
-                }}
-              >
-                Fechar
-              </button>
-              <button 
-                onClick={irParaEstoque}
-                style={{
-                  flex: 1, padding: '12px', border: 'none', borderRadius: '8px',
-                  background: '#2563eb', color: 'white', fontSize: '14px',
-                  fontWeight: '600', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
-                }}
-              >
-                <FaExternalLinkAlt size={14} /> Ir ao Estoque
-              </button>
-            </div>
+                  <div className="modal-footer">
+                    <button className="btn-modal-secondary" onClick={fecharModal}>
+                      Fechar
+                    </button>
+                    <button className="btn-modal-primary" onClick={irParaEstoque}>
+                      <FaExternalLinkAlt /> Ir para Estoque
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}

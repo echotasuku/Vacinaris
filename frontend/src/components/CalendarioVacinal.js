@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Button, Modal, Form, Row, Col, Badge, Card, Alert } from 'react-bootstrap';
 import {
-    FaCalendarAlt, FaSyringe, FaPlus, FaEdit, FaTrash,
+    FaCalendarAlt, FaSyringe, FaPlus,
     FaChevronLeft, FaChevronRight, FaChild, FaUserMd,
     FaClock, FaNotesMedical, FaUser, FaExchangeAlt
 } from 'react-icons/fa';
+import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './CalendarioVacinal.css';
 
@@ -28,47 +29,23 @@ const CalendarioVacinal = () => {
     const [notification, setNotification] = useState({ show: false, message: '', type: '' });
     const [filtroFaixaEtaria, setFiltroFaixaEtaria] = useState('');
 
-    // Estados do Calendário Mural
     const [mesAtual, setMesAtual] = useState(new Date().getMonth());
     const [anoAtual, setAnoAtual] = useState(new Date().getFullYear());
     const [diaSelecionado, setDiaSelecionado] = useState(null);
 
-    // ✅ NOVO: Modo de visualização do calendário
-    const [modoCalendario, setModoCalendario] = useState('agendamentos'); // 'agendamentos' | 'planejamento'
+    const [modoCalendario, setModoCalendario] = useState('agendamentos');
     const [pacienteSelecionado, setPacienteSelecionado] = useState('');
     const [planejamentoVacinal, setPlanejamentoVacinal] = useState([]);
 
     const userRole = localStorage.getItem('user_role');
     const podeGerenciar = userRole === 'admin' || userRole === 'profissional';
 
-    const showNotification = (message, type = 'success') => {
+    const showNotification = useCallback((message, type = 'success') => {
         setNotification({ show: true, message, type });
         setTimeout(() => setNotification({ show: false, message: '', type: '' }), 5000);
-    };
-
-    useEffect(() => { 
-        fetchCalendarios(); 
-        fetchVacinas();
-        fetchPacientes();
     }, []);
 
-    // Carregar agendamentos quando mudar o mês/ano (modo agendamentos)
-    useEffect(() => {
-        if (modoCalendario === 'agendamentos') {
-            fetchAgendamentos();
-        }
-    }, [mesAtual, anoAtual, modoCalendario]);
-
-    // Carregar planejamento quando mudar paciente (modo planejamento)
-    useEffect(() => {
-        if (pacienteSelecionado && modoCalendario === 'planejamento') {
-            fetchPlanejamentoVacinal();
-        } else if (modoCalendario === 'planejamento') {
-            setPlanejamentoVacinal([]);
-        }
-    }, [pacienteSelecionado, modoCalendario]);
-
-    const fetchCalendarios = async () => {
+    const fetchCalendarios = useCallback(async () => {
         setLoading(true);
         try {
             const token = localStorage.getItem('auth_token');
@@ -80,9 +57,9 @@ const CalendarioVacinal = () => {
             console.error('Erro ao buscar calendários:', error);
             setCalendarios([]);
         } finally { setLoading(false); }
-    };
+    }, []);
 
-    const fetchVacinas = async () => {
+    const fetchVacinas = useCallback(async () => {
         try {
             const token = localStorage.getItem('auth_token');
             const response = await axios.get(`${API_URL}/vacinas`, {
@@ -93,9 +70,9 @@ const CalendarioVacinal = () => {
             console.error('Erro ao buscar vacinas:', error);
             setVacinas([]);
         }
-    };
+    }, []);
 
-    const fetchPacientes = async () => {
+    const fetchPacientes = useCallback(async () => {
         try {
             const token = localStorage.getItem('auth_token');
             const response = await axios.get(`${API_URL}/pacientes`, {
@@ -106,13 +83,11 @@ const CalendarioVacinal = () => {
             console.error('Erro ao buscar pacientes:', error);
             setPacientes([]);
         }
-    };
+    }, []);
 
-    // ✅ MODO 1: Buscar agendamentos reais do mês
-    const fetchAgendamentos = async () => {
+    const fetchAgendamentos = useCallback(async () => {
         try {
             const token = localStorage.getItem('auth_token');
-            // Busca todos os agendamentos (o backend pode filtrar por data se quiser otimizar)
             const response = await axios.get(`${API_URL}/agendamentos-vacinas`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -127,10 +102,9 @@ const CalendarioVacinal = () => {
             console.error('Erro ao buscar agendamentos:', error);
             setAgendamentos([]);
         }
-    };
+    }, [mesAtual, anoAtual]);
 
-    // ✅ MODO 2: Buscar planejamento vacinal do paciente
-    const fetchPlanejamentoVacinal = async () => {
+    const fetchPlanejamentoVacinal = useCallback(async () => {
         try {
             const token = localStorage.getItem('auth_token');
             const response = await axios.get(`${API_URL}/planejamento-vacinal/${pacienteSelecionado}`, {
@@ -141,7 +115,27 @@ const CalendarioVacinal = () => {
             console.error('Erro ao buscar planejamento:', error);
             setPlanejamentoVacinal([]);
         }
-    };
+    }, [pacienteSelecionado]);
+
+    useEffect(() => { 
+        fetchCalendarios(); 
+        fetchVacinas();
+        fetchPacientes();
+    }, [fetchCalendarios, fetchVacinas, fetchPacientes]);
+
+    useEffect(() => {
+        if (modoCalendario === 'agendamentos') {
+            fetchAgendamentos();
+        }
+    }, [mesAtual, anoAtual, modoCalendario, fetchAgendamentos]);
+
+    useEffect(() => {
+        if (pacienteSelecionado && modoCalendario === 'planejamento') {
+            fetchPlanejamentoVacinal();
+        } else if (modoCalendario === 'planejamento') {
+            setPlanejamentoVacinal([]);
+        }
+    }, [pacienteSelecionado, modoCalendario, fetchPlanejamentoVacinal]);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -228,10 +222,6 @@ const CalendarioVacinal = () => {
         } finally { setLoading(false); }
     };
 
-    // =========================================================
-    // LÓGICA DO CALENDÁRIO MURAL
-    // =========================================================
-
     const nomesMeses = [
         'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
         'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
@@ -282,18 +272,15 @@ const CalendarioVacinal = () => {
         setDiaSelecionado(hoje.getDate());
     };
 
-    // ✅ FUNÇÃO UNIFICADA: Retorna vacinas do dia baseado no modo selecionado
     const getVacinasDoDia = (dia) => {
         if (!dia) return [];
 
         if (modoCalendario === 'agendamentos') {
-            // MODO 1: Agendamentos reais
             return agendamentos.filter(agr => {
                 const dataAgr = new Date(agr.data_prevista);
                 return dataAgr.getDate() === dia;
             });
         } else {
-            // MODO 2: Planejamento vacinal do paciente
             return planejamentoVacinal.filter(vac => {
                 const dataPrevista = new Date(vac.data_prevista_raw);
                 return dataPrevista.getDate() === dia && 
@@ -307,10 +294,6 @@ const CalendarioVacinal = () => {
         const hoje = new Date();
         return dia === hoje.getDate() && mesAtual === hoje.getMonth() && anoAtual === hoje.getFullYear();
     };
-
-    // =========================================================
-    // FILTROS E CARDS INFERIORES
-    // =========================================================
 
     const faixasEtarias = [...new Set(calendarios.map(c => c.faixa_etaria).filter(Boolean))];
     const calendariosFiltrados = filtroFaixaEtaria
@@ -346,7 +329,6 @@ const CalendarioVacinal = () => {
                 <div className={`notification ${notification.type}`}>{notification.message}</div>
             )}
 
-            {/* ===== HEADER ===== */}
             <div className="calendario-header">
                 <div className="header-left">
                     <h2><FaCalendarAlt className="me-2" /> Calendário Vacinal</h2>
@@ -359,7 +341,6 @@ const CalendarioVacinal = () => {
                 )}
             </div>
 
-            {/* ✅ SELETOR DE MODO */}
             <Card className="mb-4">
                 <Card.Body>
                     <div className="d-flex align-items-center gap-3 flex-wrap">
@@ -407,7 +388,6 @@ const CalendarioVacinal = () => {
                 </Card.Body>
             </Card>
 
-            {/* ===== FILTROS ===== */}
             <div className="filtros-container">
                 <div className="filtro-item">
                     <label>Filtrar por Faixa Etária</label>
@@ -425,12 +405,8 @@ const CalendarioVacinal = () => {
                 </div>
             </div>
 
-            {/* =========================================================
-                CALENDÁRIO MURAL GIGANTE
-            ========================================================= */}
             <Card className="calendario-mural-card">
                 <Card.Body>
-                    {/* Navegação do Mês */}
                     <div className="calendario-navegacao">
                         <Button variant="outline-primary" size="sm" onClick={mesAnterior}>
                             <FaChevronLeft />
@@ -448,16 +424,13 @@ const CalendarioVacinal = () => {
                         </div>
                     </div>
 
-                    {/* Grid do Calendário */}
                     <div className="calendario-grid-mural">
-                        {/* Cabeçalho dos dias da semana */}
                         <div className="dias-semana-header">
                             {diasSemana.map(dia => (
                                 <div key={dia} className="dia-semana">{dia}</div>
                             ))}
                         </div>
 
-                        {/* Dias do mês */}
                         <div className="dias-mes-grid">
                             {getDiasDoMes(mesAtual, anoAtual).map((dia, idx) => {
                                 const vacinasDoDia = getVacinasDoDia(dia);
@@ -476,8 +449,6 @@ const CalendarioVacinal = () => {
                                                 {vacinasDoDia.length > 0 && (
                                                     <div className="vacinas-do-dia">
                                                         {vacinasDoDia.slice(0, 2).map((vac, i) => {
-                                                            // Funciona tanto para agendamento quanto planejamento
-                                                            const vacinaInfo = vacinas.find(v => v.id === (vac.vacina_id || vac.id));
                                                             const nomeVacina = modoCalendario === 'agendamentos' 
                                                                 ? vac.estoque?.vacina?.nome || vac.vacina?.nome || 'Vacina'
                                                                 : vac.vacina_nome || 'Vacina';
@@ -503,7 +474,6 @@ const CalendarioVacinal = () => {
                         </div>
                     </div>
 
-                    {/* Legenda do dia selecionado */}
                     {diaSelecionado && (
                         <div className="dia-selecionado-info">
                             <h5>
@@ -519,7 +489,6 @@ const CalendarioVacinal = () => {
                                     </p>
 
                                     {getVacinasDoDia(diaSelecionado).map((vac, idx) => {
-                                        const vacinaInfo = vacinas.find(v => v.id === (vac.vacina_id || vac.id));
                                         const nomeVacina = modoCalendario === 'agendamentos'
                                             ? vac.estoque?.vacina?.nome || vac.vacina?.nome || 'Vacina'
                                             : vac.vacina_nome || 'Vacina';
@@ -572,11 +541,11 @@ const CalendarioVacinal = () => {
 
                                                 {podeGerenciar && modoCalendario === 'agendamentos' && (
                                                     <div className="vacina-dia-acoes">
-                                                        <Button variant="info" size="sm" onClick={() => handleEditar(vac)}>
-                                                            <FaEdit className="me-1" /> Editar
+                                                        <Button variant="info" onClick={() => handleEditar(vac)}>
+                                                            <FiEdit2 className="me-1" /> Editar
                                                         </Button>
-                                                        <Button variant="danger" size="sm" onClick={() => handleExcluir(vac.id)}>
-                                                            <FaTrash className="me-1" /> Excluir
+                                                        <Button variant="danger" onClick={() => handleExcluir(vac.id)}>
+                                                            <FiTrash2 className="me-1" /> Excluir
                                                         </Button>
                                                     </div>
                                                 )}
@@ -595,9 +564,6 @@ const CalendarioVacinal = () => {
                 </Card.Body>
             </Card>
 
-            {/* =========================================================
-                CARDS INFERIORES (REGISTROS DO CALENDÁRIO)
-            ========================================================= */}
             {loading && !calendarios.length ? (
                 <div className="text-center py-5">
                     <div className="spinner-border text-primary" role="status">
@@ -674,13 +640,11 @@ const CalendarioVacinal = () => {
                             </Card.Body>
                             {podeGerenciar && (
                                 <Card.Footer className="calendario-card-footer">
-                                    <Button variant="info" size="sm"
-                                        onClick={() => handleEditar(calendario)} disabled={loading}>
-                                        <FaEdit /> Editar
+                                    <Button variant="info" onClick={() => handleEditar(calendario)} disabled={loading}>
+                                        <FiEdit2 className="me-1" /> Editar
                                     </Button>
-                                    <Button variant="danger" size="sm"
-                                        onClick={() => handleExcluir(calendario.id)} disabled={loading}>
-                                        <FaTrash /> Excluir
+                                    <Button variant="danger" onClick={() => handleExcluir(calendario.id)} disabled={loading}>
+                                        <FiTrash2 className="me-1" /> Excluir
                                     </Button>
                                 </Card.Footer>
                             )}
@@ -689,7 +653,6 @@ const CalendarioVacinal = () => {
                 </div>
             )}
 
-            {/* ===== MODAL ===== */}
             {podeGerenciar && (
                 <Modal show={showModal} onHide={fecharModal} centered
                     dialogClassName="custom-modal-widthcal" className="calendario-modal-theme">
@@ -701,7 +664,6 @@ const CalendarioVacinal = () => {
                     </Modal.Header>
                     <Modal.Body>
                         <Form noValidate onSubmit={handleFormSubmit}>
-                            {/* ... (modal permanece igual) ... */}
                             <Form.Group className="mb-3">
                                 <Form.Label>Faixa Etária</Form.Label>
                                 <Form.Select name="faixa_etaria"

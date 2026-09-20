@@ -120,9 +120,7 @@
     border-radius: 20px;
 }
 
-/* =========================================================
-   CALENDÁRIO MURAL GIGANTE
-========================================================= */
+/* ===== CALENDÁRIO MURAL ===== */
 .calendario-mural-card {
     border: none;
     border-radius: 12px;
@@ -135,7 +133,6 @@
     padding: 24px;
 }
 
-/* Navegação do Mês */
 .calendario-navegacao {
     display: flex;
     justify-content: space-between;
@@ -158,7 +155,6 @@
     gap: 8px;
 }
 
-/* Grid do Calendário */
 .calendario-grid-mural {
     border: 1px solid #dee2e6;
     border-radius: 8px;
@@ -246,7 +242,6 @@
     color: white;
 }
 
-/* Vacinas do dia */
 .vacinas-do-dia {
     display: flex;
     flex-direction: column;
@@ -284,7 +279,6 @@
     text-align: center;
 }
 
-/* Info do dia selecionado */
 .dia-selecionado-info {
     margin-top: 20px;
     padding: 20px;
@@ -317,7 +311,6 @@
     color: #0d6efd;
 }
 
-/* Lista de vacinas do dia */
 .vacinas-dia-lista {
     display: flex;
     flex-direction: column;
@@ -395,9 +388,12 @@
     margin-top: 4px;
 }
 
+/* ==========================================
+   ✅ BOTÕES DE AÇÃO NO CALENDÁRIO (PILL - ESTILO EXATO)
+========================================== */
 .vacina-dia-acoes {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid #e9ecef;
@@ -405,14 +401,49 @@
 }
 
 .vacina-dia-acoes .btn {
-    font-size: 12px;
-    padding: 5px 12px;
-    border-radius: 6px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px 22px !important;
+    border-radius: 30px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
 }
 
-/* =========================================================
-   CARDS INFERIORES (REGISTROS DO CALENDÁRIO)
-========================================================= */
+.vacina-dia-acoes .btn svg {
+    font-size: 15px !important;
+    stroke-width: 2 !important;
+}
+
+.vacina-dia-acoes .btn-info {
+    background-color: #e7f1ff !important;
+    color: #0d6efd !important;
+}
+
+.vacina-dia-acoes .btn-info:hover {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3) !important;
+    transform: translateY(-1px) !important;
+}
+
+.vacina-dia-acoes .btn-danger {
+    background-color: #fde8e8 !important;
+    color: #dc3545 !important;
+}
+
+.vacina-dia-acoes .btn-danger:hover {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* ===== CARDS INFERIORES ===== */
 .calendario-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -475,7 +506,6 @@
     background-color: #0d6efd;
 }
 
-/* ===== CARD BODY ===== */
 .calendario-card .card-body {
     padding: 15px 20px;
 }
@@ -524,33 +554,59 @@
     font-size: 13px;
 }
 
+/* ==========================================
+   ✅ BOTÕES NO FOOTER DOS CARDS (PILL - ESTILO EXATO)
+========================================== */
 .calendario-card-footer {
     display: flex;
-    gap: 8px;
-    padding: 12px 20px;
+    gap: 12px;
+    padding: 14px 20px;
     background-color: #f8f9fa;
     border-top: 1px solid #e9ecef;
 }
 
 .calendario-card-footer .btn {
-    flex: 1;
-    font-size: 13px;
-    padding: 6px 12px;
+    flex: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 12px 20px !important;
+    border-radius: 30px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.calendario-card-footer .btn svg {
+    font-size: 16px !important;
+    stroke-width: 2 !important;
 }
 
 .calendario-card-footer .btn-info {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-    color: white;
+    background-color: #e7f1ff !important;
+    color: #0d6efd !important;
 }
 
 .calendario-card-footer .btn-info:hover {
-    background-color: #0b5ed7;
-    border-color: #0a58ca;
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3) !important;
+    transform: translateY(-1px) !important;
+}
+
+.calendario-card-footer .btn-danger {
+    background-color: #fde8e8 !important;
+    color: #dc3545 !important;
 }
 
 .calendario-card-footer .btn-danger:hover {
-    background-color: #bb2d3b;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+    transform: translateY(-1px) !important;
 }
 
 /* ===== EMPTY STATE ===== */
@@ -573,7 +629,7 @@
     color: #adb5bd;
 }
 
-/* ===== MODAL - FORÇAR COR AZUL (PALETA DO SISTEMA) ===== */
+/* ===== MODAL ===== */
 .custom-modal-widthcal {
     max-width: 600px;
     width: 90%;
@@ -585,20 +641,17 @@
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-/* ✅ ALTERADO: Fundo azul da paleta do sistema */
 .calendario-modal-theme .modal-header {
     background-color: #0d6efd !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
     border-radius: 12px 12px 0 0;
 }
 
-/* ✅ ALTERADO: Título em branco para contrastar com o fundo azul */
 .calendario-modal-theme .modal-header .modal-title {
     color: #ffffff !important;
     font-weight: 600;
 }
 
-/* ✅ ADICIONADO: Garante que o "X" de fechar fique branco no fundo azul */
 .calendario-modal-theme .modal-header .btn-close {
     filter: brightness(0) invert(1) !important;
     opacity: 1 !important;
@@ -694,7 +747,6 @@
         width: 95%;
     }
 
-    /* Calendário Mural Responsivo */
     .calendario-navegacao {
         flex-direction: column;
         gap: 12px;
@@ -720,6 +772,23 @@
         font-size: 8px;
         padding: 2px 4px;
     }
+
+    .calendario-card-footer {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .calendario-card-footer .btn {
+        width: 100% !important;
+    }
+
+    .vacina-dia-acoes {
+        flex-direction: column;
+    }
+
+    .vacina-dia-acoes .btn {
+        width: 100% !important;
+    }
 }
 
 @media (max-width: 576px) {
@@ -740,19 +809,18 @@
     }
 
     .calendario-card-footer {
-        flex-direction: column;
-        gap: 6px;
+        padding: 10px 15px;
     }
 
     .calendario-card-footer .btn {
-        width: 100%;
+        padding: 8px 12px !important;
+        font-size: 12px !important;
     }
 
     .info-item .info-value {
         font-size: 13px;
     }
 
-    /* Calendário Mural em telas muito pequenas */
     .dia-semana {
         padding: 8px;
         font-size: 11px;

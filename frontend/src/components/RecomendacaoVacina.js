@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Button, Modal, Form, Row, Col } from 'react-bootstrap';
@@ -54,6 +55,12 @@ const filtroComponents = {
 };
 
 const RecomendacaoVacina = () => {
+    const userRole = localStorage.getItem('user_role');
+
+    const isAdmin = userRole === 'admin';
+    const isProfessional = userRole === 'profissional';
+    const canManage = isAdmin || isProfessional;
+
     const [recomendacoes, setRecomendacoes] = useState([]);
     const [recomendacoesFiltradas, setRecomendacoesFiltradas] = useState([]);
 
@@ -158,15 +165,19 @@ const RecomendacaoVacina = () => {
         }
     }, [showNotification]);
 
-    useEffect(() => {
-        fetchRecomendacoes();
+   useEffect(() => {
+    fetchRecomendacoes();
+
+    if (canManage) {
         fetchPacientes();
         fetchVacinas();
-    }, [
-        fetchRecomendacoes,
-        fetchPacientes,
-        fetchVacinas
-    ]);
+    }
+}, [
+    fetchRecomendacoes,
+    fetchPacientes,
+    fetchVacinas,
+    canManage
+]);
 
     // ==========================================
     // OPÇÕES DOS SELECTS DO MODAL
@@ -598,6 +609,8 @@ const RecomendacaoVacina = () => {
     const handleFormSubmit = async (e) => {
         e.preventDefault();
 
+        if (!canManage) return;
+
         if (!validateForm()) return;
 
         const formData = new FormData();
@@ -659,6 +672,8 @@ const RecomendacaoVacina = () => {
     // ==========================================
 
     const abrirModal = () => {
+        if (!canManage) return;
+
         setShowModal(true);
         setModoEdicao(false);
         setRecomendacaoParaEdicao(null);
@@ -689,6 +704,8 @@ const RecomendacaoVacina = () => {
     // ==========================================
 
     const handleEditarRecomendacao = (recomendacao) => {
+        if (!canManage) return;
+
         setNovaRecomendacao({
             paciente_id: recomendacao.paciente_id || '',
             vacina_id: recomendacao.vacina_id || '',
@@ -709,6 +726,8 @@ const RecomendacaoVacina = () => {
     // ==========================================
 
     const handleExcluirRecomendacao = async (id) => {
+        if (!canManage) return;
+
         if (!window.confirm('Tem certeza que deseja excluir esta recomendação?')) {
             return;
         }
@@ -769,9 +788,12 @@ const RecomendacaoVacina = () => {
             {/* CABEÇALHO */}
             <div className="header-recomendacaovacina">
                 <h2>Recomendações de Vacinas</h2>
-                <Button variant="primary" onClick={abrirModal}>
-                    Nova Recomendação
-                </Button>
+
+                {canManage && (
+                    <Button variant="primary" onClick={abrirModal}>
+                        Nova Recomendação
+                    </Button>
+                )}
             </div>
 
             {/* FILTROS */}
@@ -1002,14 +1024,20 @@ const RecomendacaoVacina = () => {
                             <th>Paciente</th>
                             <th>Vacina</th>
                             <th>Status</th>
-                            <th className="text-center">Ações</th>
+
+                            {canManage && (
+                                <th className="text-center">Ações</th>
+                            )}
                         </tr>
                     </thead>
 
                     <tbody>
                         {recomendacoesFiltradas.length === 0 ? (
                             <tr>
-                                <td colSpan="5" className="text-center py-4">
+                                <td
+                                    colSpan={canManage ? "5" : "4"}
+                                    className="text-center py-4"
+                                >
                                     <div className="text-muted">
                                         <p className="mb-1">
                                             {termoBusca || filtrosSelecionados.length > 0
@@ -1038,29 +1066,32 @@ const RecomendacaoVacina = () => {
                                             {getStatusLabel(recomendacao.status)}
                                         </span>
                                     </td>
-                                    <td className="actions-cell">
-                                        <div className="linha-acoes">
-                                            <button
-                                                type="button"
-                                                className="btn-acao btn-acao-editar"
-                                                onClick={() => handleEditarRecomendacao(recomendacao)}
-                                                title="Editar recomendação"
-                                            >
-                                                <FiEdit2 size={14} />
-                                                <span>Editar</span>
-                                            </button>
 
-                                            <button
-                                                type="button"
-                                                className="btn-acao btn-acao-excluir"
-                                                onClick={() => handleExcluirRecomendacao(recomendacao.id)}
-                                                title="Excluir recomendação"
-                                            >
-                                                <FiTrash2 size={14} />
-                                                <span>Excluir</span>
-                                            </button>
-                                        </div>
-                                    </td>
+                                    {canManage && (
+                                        <td className="actions-cell">
+                                            <div className="linha-acoes">
+                                                <button
+                                                    type="button"
+                                                    className="btn-acao btn-acao-editar"
+                                                    onClick={() => handleEditarRecomendacao(recomendacao)}
+                                                    title="Editar recomendação"
+                                                >
+                                                    <FiEdit2 size={14} />
+                                                    <span>Editar</span>
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    className="btn-acao btn-acao-excluir"
+                                                    onClick={() => handleExcluirRecomendacao(recomendacao.id)}
+                                                    title="Excluir recomendação"
+                                                >
+                                                    <FiTrash2 size={14} />
+                                                    <span>Excluir</span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    )}
                                 </tr>
                             ))
                         )}

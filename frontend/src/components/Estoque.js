@@ -85,7 +85,6 @@ const Estoque = () => {
         fetchVacinas();
     }, [fetchEstoques, fetchVacinas]);
 
-    // ✅ useEffect 1: Só atualiza a busca quando a URL muda
     useEffect(() => {
         const params = new URLSearchParams(location.search);
         const loteParam = params.get('lote');
@@ -96,12 +95,11 @@ const Estoque = () => {
         }
     }, [location.search]);
 
-    // ✅ useEffect 2: Verifica o lote SOMENTE depois que os dados foram filtrados
+    // ✅ CORREÇÃO 1: Adicionado 'showNotification' ao array de dependências
     useEffect(() => {
         const params = new URLSearchParams(location.search);
         const loteParam = params.get('lote');
 
-        // SÓ verifica se veio da notificação E os dados já foram filtrados
         if (loteParam && estoquesFiltrados.length > 0) {
             setTimeout(() => {
                 const rows = document.querySelectorAll('.aplicacoes-table tbody tr');
@@ -126,7 +124,7 @@ const Estoque = () => {
                 }
             }, 100);
         }
-    }, [estoquesFiltrados, location.search]);
+    }, [estoquesFiltrados, location.search, showNotification]);
 
     useEffect(() => {
         if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -244,9 +242,12 @@ const Estoque = () => {
         const novosErros = {};
 
         if (!vacina_id) novosErros.vacina_id = 'Selecione uma vacina.';
-        if (!lote || lote.trim() === '' || lote.replace(/[\/\-]/g, '').trim() === '') {
+        
+        // ✅ CORREÇÃO 2: Regex simplificada para evitar caracteres de escape desnecessários
+        if (!lote || lote.trim() === '' || lote.replace(/[-/]/g, '').trim() === '') {
             novosErros.lote = 'O lote é obrigatório e deve ter um valor válido.';
         }
+        
         if (!data_validade) {
             novosErros.data_validade = 'A data de validade é obrigatória.';
         } else {
@@ -265,7 +266,7 @@ const Estoque = () => {
             const precoLimpo = preco_unitario.replace(',', '.');
             const precoNumerico = parseFloat(precoLimpo);
             if (isNaN(precoNumerico) || precoNumerico < 0) {
-                novosErros.preco_unitario = 'Digite um preço válido (ex: 150,00)';
+                novosErros.preco_unitario = 'Digite um preço válido (ex: 150.00)';
             }
         }
 
@@ -364,9 +365,9 @@ const Estoque = () => {
     const handleEditarEstoque = (item) => {
         const dataFormatada = item.data_validade ? item.data_validade.split('T')[0] : '';
         const precoFormatado = item.preco_unitario !== null && item.preco_unitario !== undefined
-            ? item.preco_unitario.toString().replace('.', ',') : '';
+            ? item.preco_unitario.toString() : '';
         const temperaturaFormatada = item.temperatura_recebimento !== null && item.temperatura_recebimento !== undefined
-            ? item.temperatura_recebimento.toString().replace('.', ',') : '';
+            ? item.temperatura_recebimento.toString() : '';
         
         let horaFormatada = '';
         if (item.hora !== null && item.hora !== undefined && item.hora !== '') {
@@ -377,11 +378,11 @@ const Estoque = () => {
         let valorTotalFormatado = '';
 
         if (item.valor_total !== null && item.valor_total !== undefined) {
-            valorTotalFormatado = parseFloat(item.valor_total).toFixed(2).replace('.', ',');
+            valorTotalFormatado = parseFloat(item.valor_total).toFixed(2);
         } else if (item.preco_unitario !== null && item.preco_unitario !== undefined && quantidade) {
             const valorCalculado = parseFloat(item.preco_unitario) * parseInt(quantidade);
             if (!isNaN(valorCalculado)) {
-                valorTotalFormatado = valorCalculado.toFixed(2).replace('.', ',');
+                valorTotalFormatado = valorCalculado.toFixed(2);
             }
         }
 
@@ -619,9 +620,9 @@ const Estoque = () => {
                         <Row className="mb-3">
                             <Form.Group as={Col} md="6" controlId="formPrecoUnitario">
                                 <Form.Label>Preço Unitário (R$)</Form.Label>
-                                <InputMask mask="9999999,99" maskChar="" name="preco_unitario" value={novoEstoque.preco_unitario} onChange={handleInputChange}>
+                                <InputMask mask="9999999.99" maskChar="" name="preco_unitario" value={novoEstoque.preco_unitario} onChange={handleInputChange}>
                                     {(inputProps) => (
-                                        <Form.Control {...inputProps} type="text" placeholder="Ex: 150,00" isInvalid={!!errors.preco_unitario} />
+                                        <Form.Control {...inputProps} type="text" placeholder="Ex: 150.00" isInvalid={!!errors.preco_unitario} />
                                     )}
                                 </InputMask>
                                 <Form.Control.Feedback type="invalid">{errors.preco_unitario}</Form.Control.Feedback>
@@ -631,7 +632,7 @@ const Estoque = () => {
                                 <Form.Label>Valor Total (R$)</Form.Label>
                                 <Form.Control
                                     type="text"
-                                    value={valorTotalCalculado ? `R$ ${valorTotalCalculado.replace('.', ',')}` : ''}
+                                    value={valorTotalCalculado ? `R$ ${valorTotalCalculado}` : ''}
                                     placeholder="Calculado automaticamente"
                                     readOnly
                                     disabled
@@ -645,7 +646,7 @@ const Estoque = () => {
                                 <Form.Label>Temperatura de Recebimento (°C)</Form.Label>
                                 <InputMask mask="99,9" maskChar="" name="temperatura_recebimento" value={novoEstoque.temperatura_recebimento} onChange={handleInputChange}>
                                     {(inputProps) => (
-                                        <Form.Control {...inputProps} type="text" placeholder="Ex: 25,5" />
+                                        <Form.Control {...inputProps} type="text" placeholder="Ex: 25.5" />
                                     )}
                                 </InputMask>
                             </Form.Group>
@@ -713,14 +714,14 @@ const Estoque = () => {
                                     <td>{item.quantidade_estoque}</td>
                                     <td>
                                         {item.preco_unitario !== null && item.preco_unitario !== undefined
-                                            ? `R$ ${parseFloat(item.preco_unitario).toFixed(2).replace('.', ',')}`
+                                            ? `R$ ${parseFloat(item.preco_unitario).toFixed(2)}`
                                             : '-'}
                                     </td>
                                     <td>
                                         {item.valor_total !== null && item.valor_total !== undefined
-                                            ? `R$ ${parseFloat(item.valor_total).toFixed(2).replace('.', ',')}`
+                                            ? `R$ ${parseFloat(item.valor_total).toFixed(2)}`
                                             : item.preco_unitario !== null && item.preco_unitario !== undefined
-                                            ? `R$ ${(parseFloat(item.preco_unitario) * parseInt(item.quantidade_estoque)).toFixed(2).replace('.', ',')}`
+                                            ? `R$ ${(parseFloat(item.preco_unitario) * parseInt(item.quantidade_estoque)).toFixed(2)}`
                                             : '-'}
                                     </td>
                                     <td>

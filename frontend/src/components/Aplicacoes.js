@@ -20,16 +20,6 @@ const tipoIcones = {
 };
 
 // ==========================================
-// CORES DOS CHIPS POR TIPO
-// ==========================================
-
-const chipCores = {
-    paciente: { bg: '#e7f1ff', cor: '#0d6efd', borda: '#b6d4fe' },
-    profissional: { bg: '#e6f4ea', cor: '#198754', borda: '#a3cfbb' },
-    vacina: { bg: '#f0e7fb', cor: '#6f42c1', borda: '#d4bdf5' }
-};
-
-// ==========================================
 // COMPONENTES CUSTOMIZADOS DO SELECT DE FILTRO
 // ==========================================
 
@@ -357,9 +347,7 @@ const Aplicacoes = () => {
             return '-';
         }
 
-        return `R$ ${Number(valor)
-            .toFixed(2)
-            .replace('.', ',')}`;
+        return `R$ ${Number(valor).toFixed(2)}`;
     };
 
     // ==========================================
@@ -681,7 +669,6 @@ const Aplicacoes = () => {
             );
         }
 
-        // ✅ ENVIA OS VALORES CALCULADOS
         if (precoUnitarioSelecionado !== null) {
             formData.append('preco_unitario', precoUnitarioSelecionado.toFixed(2));
         }
@@ -1351,7 +1338,6 @@ const Aplicacoes = () => {
 
                         </Row>
 
-                        {/* INFORMAÇÕES FINANCEIRAS */}
                         <div className="aplicacao-financeiro-box">
 
                             <div className="aplicacao-financeiro-titulo">
@@ -1452,7 +1438,7 @@ const Aplicacoes = () => {
                                             onChange={
                                                 handleInputChange
                                             }
-                                            placeholder="Ex: 15,00"
+                                            placeholder="Ex: 15.00"
                                             inputMode="decimal"
                                             isInvalid={
                                                 !!errors.desconto_valor
@@ -1519,7 +1505,6 @@ const Aplicacoes = () => {
 
                         </div>
 
-                        {/* OBSERVAÇÕES */}
                         <Row className="mb-3">
                             <Form.Group
                                 as={Col}
@@ -1569,7 +1554,6 @@ const Aplicacoes = () => {
                 </Modal.Body>
             </Modal>
 
-            {/* TABELA */}
             <div className="table-responsive">
                 <table className="aplicacoes-table table table-striped table-hover">
 

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { Button, Modal, Form, Row, Col, Table } from 'react-bootstrap';
+import { Button, Modal, Form, Row, Col, Table, Badge } from 'react-bootstrap';
+import { FiEdit2, FiTrash2, FiSearch, FiX, FiFilter } from 'react-icons/fi';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './EsquemaVacinal.css';
 
@@ -20,21 +21,20 @@ const EsquemaVacinal = () => {
     const [loading, setLoading] = useState(false);
     const [notification, setNotification] = useState({ show: false, message: '', type: '' });
 
-    // ===== NOTIFICACOES =====
-    const showNotification = (message, type = 'success') => {
+    // ===== BUSCA E FILTROS =====
+    const [termoBusca, setTermoBusca] = useState('');
+    const [filtroDose, setFiltroDose] = useState('');
+    const [filtroVacina, setFiltroVacina] = useState('');
+    const [esquemasFiltrados, setEsquemasFiltrados] = useState([]);
+
+    const showNotification = useCallback((message, type = 'success') => {
         setNotification({ show: true, message, type });
         setTimeout(() => {
             setNotification({ show: false, message: '', type: '' });
         }, 5000);
-    };
-
-    useEffect(() => {
-        fetchEsquemas();
-        fetchVacinas();
     }, []);
 
-    // ===== BUSCAR ESQUEMAS =====
-    const fetchEsquemas = async () => {
+    const fetchEsquemas = useCallback(async () => {
         setLoading(true);
         try {
             const token = localStorage.getItem('auth_token');
@@ -48,10 +48,9 @@ const EsquemaVacinal = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [showNotification]);
 
-    // ===== BUSCAR VACINAS =====
-    const fetchVacinas = async () => {
+    const fetchVacinas = useCallback(async () => {
         try {
             const token = localStorage.getItem('auth_token');
             const response = await axios.get('http://127.0.0.1:8080/api/vacinas', {
@@ -62,7 +61,52 @@ const EsquemaVacinal = () => {
             console.error('Erro ao buscar vacinas:', error);
             showNotification('Erro ao carregar vacinas', 'error');
         }
+    }, [showNotification]);
+
+    useEffect(() => {
+        fetchEsquemas();
+        fetchVacinas();
+    }, [fetchEsquemas, fetchVacinas]);
+
+    // ===== FUNÇÃO DE FILTRAGEM =====
+    const aplicarFiltros = useCallback(() => {
+        let filtrados = [...esquemas];
+
+        // Filtro por busca (nome da vacina)
+        if (termoBusca.trim() !== '') {
+            const termo = termoBusca.toLowerCase().trim();
+            filtrados = filtrados.filter(esquema => {
+                const nomeVacina = esquema.vacina?.nome?.toLowerCase() || '';
+                const fabricante = esquema.vacina?.fabricante?.toLowerCase() || '';
+                return nomeVacina.includes(termo) || fabricante.includes(termo);
+            });
+        }
+
+        // Filtro por vacina específica
+        if (filtroVacina) {
+            filtrados = filtrados.filter(esquema => esquema.vacina_id === parseInt(filtroVacina));
+        }
+
+        // Filtro por dose
+        if (filtroDose) {
+            filtrados = filtrados.filter(esquema => esquema.numero_dose === parseInt(filtroDose));
+        }
+
+        setEsquemasFiltrados(filtrados);
+    }, [esquemas, termoBusca, filtroVacina, filtroDose]);
+
+    useEffect(() => {
+        aplicarFiltros();
+    }, [aplicarFiltros]);
+
+    // ===== LIMPAR FILTROS =====
+    const limparFiltros = () => {
+        setTermoBusca('');
+        setFiltroDose('');
+        setFiltroVacina('');
     };
+
+    const temFiltrosAtivos = termoBusca || filtroDose || filtroVacina;
 
     // ===== HANDLE INPUT CHANGE =====
     const handleInputChange = (e) => {
@@ -73,7 +117,6 @@ const EsquemaVacinal = () => {
         }
     };
 
-    // ===== VALIDAR FORMULARIO =====
     const validateForm = () => {
         const { vacina_id, numero_dose, idade_recomendada_meses } = novoEsquema;
         const newErrors = {};
@@ -93,7 +136,6 @@ const EsquemaVacinal = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    // ===== SALVAR ESQUEMA =====
     const handleFormSubmit = async (e) => {
         e.preventDefault();
         if (!validateForm()) return;
@@ -141,7 +183,6 @@ const EsquemaVacinal = () => {
         }
     };
 
-    // ===== ABRIR MODAL =====
     const abrirModal = () => {
         setShowModal(true);
         setModoEdicao(false);
@@ -155,7 +196,6 @@ const EsquemaVacinal = () => {
         setErrors({});
     };
 
-    // ===== FECHAR MODAL =====
     const fecharModal = () => {
         setShowModal(false);
         setModoEdicao(false);
@@ -169,7 +209,6 @@ const EsquemaVacinal = () => {
         setErrors({});
     };
 
-    // ===== EDITAR ESQUEMA =====
     const handleEditarEsquema = (esquema) => {
         setNovoEsquema({
             vacina_id: esquema.vacina_id,
@@ -182,7 +221,6 @@ const EsquemaVacinal = () => {
         setShowModal(true);
     };
 
-    // ===== EXCLUIR ESQUEMA =====
     const handleExcluirEsquema = async (id) => {
         if (!window.confirm('Tem certeza que deseja excluir este esquema vacinal?')) return;
 
@@ -202,7 +240,6 @@ const EsquemaVacinal = () => {
         }
     };
 
-    // ===== FORMATAR IDADE =====
     const formatarIdade = (meses) => {
         if (meses === 0) return 'Ao nascer';
         if (meses < 12) return `${meses} meses`;
@@ -212,10 +249,14 @@ const EsquemaVacinal = () => {
         return `${anos} anos e ${resto} meses`;
     };
 
-    // ===== RENDER =====
+    // ===== BADGES DE FILTROS ATIVOS =====
+    const getNomeVacinaFiltro = () => {
+        const vacina = vacinas.find(v => v.id === parseInt(filtroVacina));
+        return vacina ? vacina.nome : '';
+    };
+
     return (
         <div className="esquemas-container">
-            {/* ===== NOTIFICACAO ===== */}
             {notification.show && (
                 <div className={`notification ${notification.type}`}>
                     {notification.message}
@@ -227,6 +268,119 @@ const EsquemaVacinal = () => {
                 <Button variant="primary" onClick={abrirModal} disabled={loading}>
                     Adicionar Esquema
                 </Button>
+            </div>
+
+            {/* ===== BUSCA E FILTROS ===== */}
+            <div className="filtros-esquemas">
+                <div className="filtros-row">
+                    {/* Campo de Busca */}
+                    <div className="filtro-busca">
+                        <FiSearch className="filtro-icon" />
+                        <input
+                            type="text"
+                            placeholder="Buscar por vacina ou fabricante..."
+                            value={termoBusca}
+                            onChange={(e) => setTermoBusca(e.target.value)}
+                            className="filtro-input"
+                        />
+                        {termoBusca && (
+                            <button
+                                type="button"
+                                className="filtro-limpar"
+                                onClick={() => setTermoBusca('')}
+                                title="Limpar busca"
+                            >
+                                <FiX size={14} />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Filtro por Vacina */}
+                    <div className="filtro-select">
+                        <FiFilter className="filtro-icon" />
+                        <select
+                            value={filtroVacina}
+                            onChange={(e) => setFiltroVacina(e.target.value)}
+                            className="filtro-select-input"
+                        >
+                            <option value="">Todas as vacinas</option>
+                            {vacinas.map(vacina => (
+                                <option key={vacina.id} value={vacina.id}>
+                                    {vacina.nome}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Filtro por Dose */}
+                    <div className="filtro-select">
+                        <FiFilter className="filtro-icon" />
+                        <select
+                            value={filtroDose}
+                            onChange={(e) => setFiltroDose(e.target.value)}
+                            className="filtro-select-input"
+                        >
+                            <option value="">Todas as doses</option>
+                            <option value="1">1ª Dose</option>
+                            <option value="2">2ª Dose</option>
+                            <option value="3">3ª Dose</option>
+                            <option value="4">4ª Dose</option>
+                            <option value="5">5ª Dose</option>
+                            <option value="6">6ª Dose</option>
+                        </select>
+                    </div>
+
+                    {/* Botão Limpar Filtros */}
+                    {temFiltrosAtivos && (
+                        <button
+                            type="button"
+                            className="btn-limpar-filtros"
+                            onClick={limparFiltros}
+                        >
+                            <FiX size={14} />
+                            <span>Limpar</span>
+                        </button>
+                    )}
+                </div>
+
+                {/* Badges de Filtros Ativos */}
+                {temFiltrosAtivos && (
+                    <div className="filtros-badges">
+                        {termoBusca && (
+                            <span className="badge-filtro badge-busca">
+                                <FiSearch size={12} />
+                                <span>Busca: {termoBusca}</span>
+                                <button type="button" onClick={() => setTermoBusca('')}>
+                                    <FiX size={12} />
+                                </button>
+                            </span>
+                        )}
+                        {filtroVacina && (
+                            <span className="badge-filtro badge-vacina">
+                                <span>Vacina: {getNomeVacinaFiltro()}</span>
+                                <button type="button" onClick={() => setFiltroVacina('')}>
+                                    <FiX size={12} />
+                                </button>
+                            </span>
+                        )}
+                        {filtroDose && (
+                            <span className="badge-filtro badge-dose">
+                                <span>{filtroDose}ª Dose</span>
+                                <button type="button" onClick={() => setFiltroDose('')}>
+                                    <FiX size={12} />
+                                </button>
+                            </span>
+                        )}
+                    </div>
+                )}
+
+                {/* Contador de resultados */}
+                <div className="filtros-contador">
+                    <small className="text-muted">
+                        {esquemasFiltrados.length} esquema(s) encontrado(s)
+                        {temFiltrosAtivos && ` de ${esquemas.length} total`}
+                    </small>
+                </div>
             </div>
 
             {/* ===== MODAL ===== */}
@@ -244,7 +398,6 @@ const EsquemaVacinal = () => {
                 </Modal.Header>
                 <Modal.Body>
                     <Form noValidate onSubmit={handleFormSubmit}>
-                        {/* VACINA */}
                         <Form.Group className="mb-3">
                             <Form.Label>Vacina</Form.Label>
                             <Form.Select
@@ -267,7 +420,6 @@ const EsquemaVacinal = () => {
                         </Form.Group>
 
                         <Row>
-                            {/* NUMERO DA DOSE */}
                             <Form.Group as={Col} md="4" className="mb-3">
                                 <Form.Label>Número da Dose</Form.Label>
                                 <Form.Control
@@ -285,7 +437,6 @@ const EsquemaVacinal = () => {
                                 </Form.Control.Feedback>
                             </Form.Group>
 
-                            {/* IDADE RECOMENDADA */}
                             <Form.Group as={Col} md="4" className="mb-3">
                                 <Form.Label>Idade Recomendada (meses)</Form.Label>
                                 <Form.Control
@@ -306,7 +457,6 @@ const EsquemaVacinal = () => {
                                 </small>
                             </Form.Group>
 
-                            {/* INTERVALO MINIMO */}
                             <Form.Group as={Col} md="4" className="mb-3">
                                 <Form.Label>Intervalo Mínimo (dias)</Form.Label>
                                 <Form.Control
@@ -357,14 +507,16 @@ const EsquemaVacinal = () => {
                                     Carregando esquemas...
                                 </td>
                             </tr>
-                        ) : esquemas.length === 0 ? (
+                        ) : esquemasFiltrados.length === 0 ? (
                             <tr>
                                 <td colSpan="5" className="text-center py-4 text-muted">
-                                    Nenhum esquema vacinal cadastrado.
+                                    {temFiltrosAtivos
+                                        ? 'Nenhum esquema encontrado com os filtros aplicados.'
+                                        : 'Nenhum esquema vacinal cadastrado.'}
                                 </td>
                             </tr>
                         ) : (
-                            esquemas.map((esquema) => (
+                            esquemasFiltrados.map((esquema) => (
                                 <tr key={esquema.id}>
                                     <td>
                                         <strong>{esquema.vacina?.nome || 'N/A'}</strong>
@@ -391,20 +543,17 @@ const EsquemaVacinal = () => {
                                     <td className="actions-cell">
                                         <Button
                                             variant="info"
-                                            size="sm"
                                             onClick={() => handleEditarEsquema(esquema)}
                                             disabled={loading}
                                         >
-                                            Editar
+                                            <FiEdit2 /> Editar
                                         </Button>
                                         <Button
                                             variant="danger"
-                                            size="sm"
-                                            className="ms-2"
                                             onClick={() => handleExcluirEsquema(esquema.id)}
                                             disabled={loading}
                                         >
-                                            Excluir
+                                            <FiTrash2 /> Excluir
                                         </Button>
                                     </td>
                                 </tr>

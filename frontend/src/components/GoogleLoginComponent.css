@@ -1,33 +1,181 @@
-
+/* ==========================================
+   TELA DE LOGIN - VACINARIS
+========================================== */
 .login-screen {
     display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100vw;
     height: 100vh;
-    background-color: #5e6064;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
 }
 
-.login-screen h2 {
-    margin-bottom: 8px;
+.login-content {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 48px 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   HEADER - LOGO E NOME DO SISTEMA
+========================================== */
+.login-header {
+    margin-bottom: 40px;
+}
+
+.logo-wrapper {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px rgba(30, 58, 138, 0.3);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 24px rgba(30, 58, 138, 0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 12px 32px rgba(30, 58, 138, 0.4);
+    }
+}
+
+.logo-icon {
+    font-size: 40px;
     color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    font-weight: 500;
 }
 
+.system-name {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.5px;
+}
 
-.login-screen p {
-    margin-top: 0;
+.system-subtitle {
+    font-size: 14px;
+    color: #2e3339;
+    margin: 0;
+    font-weight: 400;
+}
+
+/* ==========================================
+   SEÇÃO DE LOGIN
+========================================== */
+.login-section {
     margin-bottom: 32px;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    font-weight: 300;
-    font-size: 16px;
 }
 
-/* Faz o botão do Google ficar arredondado */
-.login-screen>div {
-    border-radius: 50px !important;
-    overflow: hidden !important;
+.welcome-text {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 8px 0;
 }
+
+.login-instruction {
+    font-size: 15px;
+    color: #20262d;
+    margin: 0 0 32px 0;
+    line-height: 1.5;
+}
+
+/* Wrapper do botão Google - MANTIDO INTACTO */
+.google-button-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 3 auto;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+.login-footer {
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.login-footer p {
+    margin: 0;
+    font-size: 12px;
+    color: #5b6572;
+    font-weight: 400;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+@media (max-width: 480px) {
+    .login-screen {
+        padding: 16px;
+    }
+
+    .login-content {
+        padding: 32px 24px;
+    }
+
+    .logo-wrapper {
+        width: 64px;
+        height: 64px;
+    }
+
+    .logo-icon {
+        font-size: 32px;
+    }
+
+    .system-name {
+        font-size: 28px;
+    }
+
+    .system-subtitle {
+        font-size: 13px;
+    }
+
+    .welcome-text {
+        font-size: 20px;
+    }
+
+    .login-instruction {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .login-content {
+        padding: 24px 20px;
+    }
+
+    .system-name {
+        font-size: 24px;
+    }
+}
+
