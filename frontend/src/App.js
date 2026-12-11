@@ -24,6 +24,7 @@ import Dashboard from './components/Dashboard';
 import './components/Dashboard.css';
 import GoogleLoginComponent from './components/GoogleLoginComponent';
 import './App.css';
+import './components/FiltrosVacinaris.css';
 
 const App = () => {
   const [authenticated, setAuthenticated] = useState(false);
@@ -104,7 +105,7 @@ const App = () => {
                   />
                   <Route
                     path="/home"
-                    element={<Home />}
+                    element={<Home userRole={userRole} />}
                   />
                   <Route
                     path="/perfil"

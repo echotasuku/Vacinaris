@@ -1,3 +1,4 @@
+import FiltroSelect from './FiltroSelect';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     Container,
@@ -24,7 +25,6 @@ import {
     FiX
 } from 'react-icons/fi';
 
-import Select from 'react-select';
 
 import './Relatorios.css';
 
@@ -907,57 +907,6 @@ function Relatorios() {
     // ESTILOS DO SELECT
     // =========================================================
 
-    const filtroStyles = {
-        control: (provided, state) => ({
-            ...provided,
-            minHeight: '38px',
-            height: 'auto',
-            borderColor:
-                state.isFocused
-                    ? '#86b7fe'
-                    : '#ced4da',
-            boxShadow:
-                state.isFocused
-                    ? '0 0 0 0.25rem rgba(13, 110, 253, 0.25)'
-                    : null,
-            '&:hover': {
-                borderColor: '#86b7fe'
-            }
-        }),
-
-        menu: (provided) => ({
-            ...provided,
-            zIndex: 1050
-        }),
-
-        menuPortal: (provided) => ({
-            ...provided,
-            zIndex: 9999
-        }),
-
-        multiValue: (provided) => ({
-            ...provided,
-            backgroundColor: '#e7f5ff',
-            borderRadius: '4px',
-            margin: '2px 4px'
-        }),
-
-        multiValueLabel: (provided) => ({
-            ...provided,
-            color: '#1971c2',
-            fontSize: '12px',
-            padding: '2px 6px'
-        }),
-
-        multiValueRemove: (provided) => ({
-            ...provided,
-            color: '#1971c2',
-            '&:hover': {
-                backgroundColor: '#a5d8ff',
-                color: '#1971c2'
-            }
-        })
-    };
 
     // =========================================================
     // OPÇÕES DO SELECT
@@ -1042,9 +991,9 @@ function Relatorios() {
                         BARRA DE BUSCA E FILTROS
                     ================================================= */}
 
-                    <div className="filtros-container">
+                    <div className="vac-filtros">
 
-                        <Row className="align-items-center g-2 filtro-row">
+                        <Row className="align-items-center g-2 vac-filtro-row">
 
                             {/* -------------------------------------------------
                                 BUSCA
@@ -1080,18 +1029,18 @@ function Relatorios() {
 
                             <Col md={5}>
 
-                                <Select
+                                <FiltroSelect
                                     options={filtroCombinadoOptions}
                                     value={filtroCombinado}
                                     onChange={setFiltroCombinado}
                                     placeholder="Filtrar por paciente ou vacina..."
                                     isClearable
+                                    getOptionValue={(option) => `${option.type}-${option.value}`}
                                     isMulti
                                     closeMenuOnSelect={false}
-                                    hideSelectedOptions={true}
+                                    hideSelectedOptions={false}
                                     isSearchable
-                                    styles={filtroStyles}
-                                    classNamePrefix="react-select"
+
                                     noOptionsMessage={() =>
                                         'Nenhuma opção disponível'
                                     }
@@ -1110,7 +1059,7 @@ function Relatorios() {
                                 <Button
                                     variant="outline-secondary"
                                     onClick={limparFiltros}
-                                    className="w-100 filtro-limpar-btn"
+                                    className="vac-filtro-limpar"
                                 >
                                     Limpar Filtros
                                 </Button>
@@ -1125,9 +1074,9 @@ function Relatorios() {
 
                         {temFiltrosAtivos && (
 
-                            <div className="filtros-badges">
+                            <div className="vac-filtros-ativos">
 
-                                <small className="text-muted me-1">
+                                <small className="vac-filtros-legenda">
                                     Filtros ativos:
                                 </small>
 
@@ -1137,19 +1086,19 @@ function Relatorios() {
 
                                 {termoBuscaDebounced.trim() !== '' && (
 
-                                    <span className="badge-filtro badge-busca">
+                                    <span className="vac-badge vac-badge-busca">
 
-                                        <span className="badge-tipo">
+                                        <span className="vac-badge-tipo">
                                             Busca:
                                         </span>
 
-                                        <span className="badge-valor">
+                                        <span className="vac-badge-valor">
                                             "{termoBuscaDebounced}"
                                         </span>
 
                                         <button
                                             type="button"
-                                            className="badge-remover"
+                                            className="vac-badge-remover"
                                             onClick={removerFiltroBusca}
                                             title="Remover busca"
                                         >
@@ -1170,15 +1119,15 @@ function Relatorios() {
                                         <span
                                             key={`${filtro.type}-${filtro.value}`}
                                             className={
-                                                `badge-filtro ${
+                                                `vac-badge ${
                                                     filtro.type === 'paciente'
-                                                        ? 'badge-paciente'
-                                                        : 'badge-vacina'
+                                                        ? 'vac-badge-paciente'
+                                                        : 'vac-badge-vacina'
                                                 }`
                                             }
                                         >
 
-                                            <span className="badge-tipo">
+                                            <span className="vac-badge-tipo">
                                                 {
                                                     filtro.type === 'paciente'
                                                         ? 'Paciente:'
@@ -1186,13 +1135,13 @@ function Relatorios() {
                                                 }
                                             </span>
 
-                                            <span className="badge-valor">
+                                            <span className="vac-badge-valor">
                                                 {filtro.label}
                                             </span>
 
                                             <button
                                                 type="button"
-                                                className="badge-remover"
+                                                className="vac-badge-remover"
                                                 onClick={() =>
                                                     removerFiltroCombinado(
                                                         filtro
@@ -1422,13 +1371,14 @@ function Relatorios() {
                 onHide={fecharModal}
                 centered
                 size="lg"
+                className="relatorios-edicao-modal"
             >
 
                 <Modal.Header closeButton>
 
                     <Modal.Title>
 
-                        <FaEdit className="me-2 text-primary" />
+                        <FaEdit className="me-2 text-white" />
 
                         Editar Vacinação
 

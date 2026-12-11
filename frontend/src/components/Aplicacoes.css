@@ -85,9 +85,21 @@
     margin-bottom: 0.5rem;
 }
 
+.filtro-select-coluna {
+    width: 240px;
+    max-width: 100%;
+    flex: 0 0 auto;
+}
+
+.filtro-select-coluna .filtro-select {
+    width: 100%;
+}
+
 .filtro-botao-col {
     display: flex;
     align-items: flex-start;
+    flex: 0 0 auto;
+    width: auto;
 }
 
 /* Alturas alinhadas (42px) */
@@ -141,7 +153,7 @@
    BOTÃO LIMPAR FILTROS
 ========================================== */
 .filtro-limpar-btn {
-    width: 100%;
+    width: auto;
     height: 42px;
     display: inline-flex;
     align-items: center;
@@ -542,7 +554,8 @@
 ========================================== */
 .aplicacoes-table tbody td {
     padding: 12px;
-    vertical-align: middle;
+    vertical-align: middle !important;
+    /* Garante o alinhamento vertical */
     font-size: 0.9rem;
     color: #495057;
 }
@@ -554,11 +567,25 @@
 /* ==========================================
    BOTÕES DE AÇÃO
 ========================================== */
+/* ✅ ADICIONADO: Classe para a célula das ações */
+.actions-cell {
+    display: table-cell !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    height: auto !important;
+    /* Preserva o fundo listrado do Bootstrap em toda a altura da célula. */
+    background-color: var(--bs-table-bg) !important;
+    box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg, transparent))) !important;
+}
+
 .linha-acoes {
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
+    flex-wrap: nowrap;
     gap: 8px;
+    white-space: nowrap;
+    vertical-align: middle;
 }
 
 .btn-acao {
@@ -621,7 +648,6 @@
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-/* ✅ ALTERADO: Fundo azul da paleta do sistema */
 .aplicacoes-modal-theme .modal-header {
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     padding: 1rem 1.5rem;
@@ -629,13 +655,11 @@
     border-radius: 12px 12px 0 0;
 }
 
-/* ✅ ALTERADO: Título em branco para contrastar com o fundo azul */
 .aplicacoes-modal-theme .modal-title {
     font-weight: 600;
     color: #ffffff !important;
 }
 
-/* ✅ ADICIONADO: Garante que o "X" de fechar fique branco no fundo azul */
 .aplicacoes-modal-theme .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%);
 }
@@ -811,6 +835,17 @@
    RESPONSIVO
 ========================================== */
 @media (max-width: 768px) {
+
+    .filtro-select-coluna,
+    .filtro-botao-col {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .filtro-limpar-btn {
+        width: 100%;
+    }
+
     .aplicacoes-container {
         padding: 1rem;
     }
@@ -837,5 +872,59 @@
     .btn-action {
         width: 100%;
         justify-content: center;
+    }
+}
+
+/* Modal de registro/edição de aplicações: escopo exclusivo deste módulo.
+   As regras globais de App.css usam !important; estas regras mais específicas
+   mantêm o diálogo dentro da área visível sem interferir no Estoque. */
+.aplicacoes-registro-modal.modal {
+    overflow: hidden !important;
+}
+
+.aplicacoes-registro-modal .modal-dialog {
+    width: calc(100% - 2rem) !important;
+    max-width: 800px !important;
+    height: calc(100% - 2rem) !important;
+    min-height: 0 !important;
+    margin: 1rem auto !important;
+}
+
+.aplicacoes-registro-modal .modal-content {
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 12px !important;
+}
+
+.aplicacoes-registro-modal .modal-header {
+    flex: 0 0 auto;
+    background-color: #0d6efd !important;
+    border-radius: 12px 12px 0 0;
+}
+
+.aplicacoes-registro-modal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.aplicacoes-registro-modal .modal-footer {
+    flex: 0 0 auto;
+    background: #fff;
+    border-top: 1px solid #dee2e6;
+    padding: 0.75rem 1.5rem;
+}
+
+@media (max-width: 575px) {
+    .aplicacoes-registro-modal .modal-dialog {
+        width: calc(100% - 1rem) !important;
+        height: calc(100% - 1rem) !important;
+        margin: 0.5rem auto !important;
+    }
+    .aplicacoes-registro-modal .modal-header,
+    .aplicacoes-registro-modal .modal-body,
+    .aplicacoes-registro-modal .modal-footer {
+        padding: 0.75rem;
     }
 }

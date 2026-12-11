@@ -1,3 +1,4 @@
+import FiltroSelect from './FiltroSelect';
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Button, Modal, Form, Row, Col } from 'react-bootstrap';
@@ -979,9 +980,9 @@ const Aplicacoes = () => {
                 </Button>
             </div>
 
-            <div className="filtros-container">
+            <div className="vac-filtros">
 
-                <Row className="filtro-row g-2">
+                <Row className="vac-filtro-row g-2">
 
                     <Col md={4}>
                         <div className="input-group">
@@ -1001,8 +1002,8 @@ const Aplicacoes = () => {
                         </div>
                     </Col>
 
-                    <Col md={5}>
-                        <Select
+                    <Col md="auto" className="vac-filtro-select-coluna">
+                        <FiltroSelect
                             options={filtroCombinadoOptions}
                             value={filtrosSelecionados}
                             onChange={handleFiltroChange}
@@ -1016,8 +1017,6 @@ const Aplicacoes = () => {
                             isClearable
                             isSearchable
                             placeholder="Filtrar..."
-                            className="filtro-select"
-                            classNamePrefix="react-select-filtro"
                             menuPortalTarget={document.body}
                             noOptionsMessage={() =>
                                 'Nenhuma opção encontrada'
@@ -1027,12 +1026,12 @@ const Aplicacoes = () => {
                     </Col>
 
                     <Col
-                        md={3}
-                        className="filtro-botao-col"
+                        md="auto"
+                        className="vac-filtro-botao-col"
                     >
                         <button
                             type="button"
-                            className="filtro-limpar-btn"
+                            className="vac-filtro-limpar"
                             onClick={limparFiltros}
                             title="Limpar todos os filtros"
                         >
@@ -1047,21 +1046,22 @@ const Aplicacoes = () => {
 
                 {(filtrosSelecionados.length > 0 ||
                     termoBusca) && (
-                    <div className="filtros-badges">
+                    <div className="vac-filtros-ativos">
+                        <span className="vac-filtros-legenda">Filtros ativos:</span>
 
                         {termoBusca && (
-                            <div className="badge-filtro badge-busca">
-                                <span className="badge-tipo">
+                            <div className="vac-badge vac-badge-busca">
+                                <span className="vac-badge-tipo">
                                     Busca:
                                 </span>
 
-                                <span className="badge-valor">
+                                <span className="vac-badge-valor">
                                     {termoBusca}
                                 </span>
 
                                 <button
                                     type="button"
-                                    className="badge-remover"
+                                    className="vac-badge-remover"
                                     onClick={() =>
                                         setTermoBusca('')
                                     }
@@ -1076,26 +1076,26 @@ const Aplicacoes = () => {
                             (filtro) => (
                                 <div
                                     key={`${filtro.type}-${filtro.value}`}
-                                    className={`badge-filtro badge-${filtro.type}`}
+                                    className={`vac-badge vac-badge-${filtro.type}`}
                                 >
-                                    <span className="badge-icone">
+                                    <span className="vac-badge-icone">
                                         {tipoIcones[filtro.type]}
                                     </span>
 
-                                    <span className="badge-tipo">
+                                    <span className="vac-badge-tipo">
                                         {getTipoBadge(
                                             filtro.type
                                         )}
                                         :
                                     </span>
 
-                                    <span className="badge-valor">
+                                    <span className="vac-badge-valor">
                                         {filtro.label}
                                     </span>
 
                                     <button
                                         type="button"
-                                        className="badge-remover"
+                                        className="vac-badge-remover"
                                         onClick={() =>
                                             removerFiltro(
                                                 filtro
@@ -1125,8 +1125,8 @@ const Aplicacoes = () => {
                 show={showModal}
                 onHide={fecharModal}
                 centered
-                dialogClassName="custom-modal-width"
-                className="aplicacoes-modal-theme"
+                scrollable
+                className="aplicacoes-modal-theme aplicacoes-registro-modal"
             >
                 <Modal.Header closeButton>
                     <Modal.Title>
@@ -1138,15 +1138,15 @@ const Aplicacoes = () => {
 
                 <Modal.Body>
                     <Form
+                        id="vacinaris-form-aplicacao"
                         noValidate
                         onSubmit={handleFormSubmit}
                     >
 
                         <Row className="mb-3">
-
                             <Form.Group
                                 as={Col}
-                                md="6"
+                                md="12"
                                 controlId="formProfissional"
                             >
                                 <Form.Label>
@@ -1174,6 +1174,10 @@ const Aplicacoes = () => {
                                     placeholder="Selecione o profissional"
                                     className="modal-select"
                                     classNamePrefix="react-select-modal"
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    menuPlacement="auto"
+                                    styles={{ menuPortal: (base) => ({ ...base, zIndex: 1065 }) }}
                                     isClearable
                                 />
 
@@ -1185,10 +1189,12 @@ const Aplicacoes = () => {
                                     </div>
                                 )}
                             </Form.Group>
+                        </Row>
 
+                        <Row className="mb-3">
                             <Form.Group
                                 as={Col}
-                                md="6"
+                                md="12"
                                 controlId="formPaciente"
                             >
                                 <Form.Label>
@@ -1216,6 +1222,10 @@ const Aplicacoes = () => {
                                     placeholder="Selecione o paciente"
                                     className="modal-select"
                                     classNamePrefix="react-select-modal"
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    menuPlacement="auto"
+                                    styles={{ menuPortal: (base) => ({ ...base, zIndex: 1065 }) }}
                                     isClearable
                                 />
 
@@ -1227,14 +1237,12 @@ const Aplicacoes = () => {
                                     </div>
                                 )}
                             </Form.Group>
-
                         </Row>
 
                         <Row className="mb-3">
-
                             <Form.Group
                                 as={Col}
-                                md="4"
+                                md="12"
                                 controlId="formEstoque"
                             >
                                 <Form.Label>
@@ -1262,6 +1270,10 @@ const Aplicacoes = () => {
                                     placeholder="Selecione a vacina do estoque"
                                     className="modal-select"
                                     classNamePrefix="react-select-modal"
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    menuPlacement="auto"
+                                    styles={{ menuPortal: (base) => ({ ...base, zIndex: 1065 }) }}
                                     isClearable
                                 />
 
@@ -1273,10 +1285,12 @@ const Aplicacoes = () => {
                                     </div>
                                 )}
                             </Form.Group>
+                        </Row>
 
+                        <Row className="mb-3">
                             <Form.Group
                                 as={Col}
-                                md="4"
+                                md="6"
                                 controlId="formDataAplicacao"
                             >
                                 <Form.Label>
@@ -1307,7 +1321,7 @@ const Aplicacoes = () => {
 
                             <Form.Group
                                 as={Col}
-                                md="4"
+                                md="6"
                                 controlId="formHoraAplicacao"
                             >
                                 <Form.Label>
@@ -1335,7 +1349,31 @@ const Aplicacoes = () => {
                                     }
                                 </Form.Control.Feedback>
                             </Form.Group>
+                        </Row>
 
+                        <Row className="mb-3">
+                            <Form.Group
+                                as={Col}
+                                md="12"
+                                controlId="formObservacoes"
+                            >
+                                <Form.Label>
+                                    Observações
+                                </Form.Label>
+
+                                <Form.Control
+                                    as="textarea"
+                                    rows={3}
+                                    name="observacoes"
+                                    placeholder="Detalhes adicionais sobre a aplicação da vacina..."
+                                    value={
+                                        novaAplicacao.observacoes
+                                    }
+                                    onChange={
+                                        handleInputChange
+                                    }
+                                />
+                            </Form.Group>
                         </Row>
 
                         <div className="aplicacao-financeiro-box">
@@ -1505,53 +1543,26 @@ const Aplicacoes = () => {
 
                         </div>
 
-                        <Row className="mb-3">
-                            <Form.Group
-                                as={Col}
-                                md="12"
-                                controlId="formObservacoes"
-                            >
-                                <Form.Label>
-                                    Observações
-                                </Form.Label>
-
-                                <Form.Control
-                                    as="textarea"
-                                    rows={3}
-                                    name="observacoes"
-                                    placeholder="Detalhes adicionais sobre a aplicação da vacina..."
-                                    value={
-                                        novaAplicacao.observacoes
-                                    }
-                                    onChange={
-                                        handleInputChange
-                                    }
-                                />
-                            </Form.Group>
-                        </Row>
-
-                        <div className="d-flex justify-content-end gap-2 mt-3">
-
-                            <Button
-                                variant="secondary"
-                                onClick={fecharModal}
-                            >
-                                Cancelar
-                            </Button>
-
-                            <Button
-                                variant="success"
-                                type="submit"
-                            >
-                                {modoEdicao
-                                    ? 'Atualizar'
-                                    : 'Salvar'}
-                            </Button>
-
-                        </div>
-
                     </Form>
                 </Modal.Body>
+
+                <Modal.Footer>
+                    <Button
+                        variant="secondary"
+                        type="button"
+                        onClick={fecharModal}
+                    >
+                        Cancelar
+                    </Button>
+
+                    <Button
+                        variant="success"
+                        type="submit"
+                        form="vacinaris-form-aplicacao"
+                    >
+                        {modoEdicao ? 'Atualizar' : 'Salvar'}
+                    </Button>
+                </Modal.Footer>
             </Modal>
 
             <div className="table-responsive">

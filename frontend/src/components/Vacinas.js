@@ -1,10 +1,10 @@
+import FiltroSelect from './FiltroSelect';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { Button, Modal, Form, Row, Col } from 'react-bootstrap';
 import {
     FiSearch, FiX, FiEdit2, FiTrash2, FiRotateCcw
 } from 'react-icons/fi';
-import Select from 'react-select';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './Vacinas.css';
 
@@ -564,213 +564,6 @@ const Vacinas = () => {
     // ESTILOS DO SELECT
     // ==========================================
 
-    const filtroStyles = {
-        control: (provided, state) => ({
-            ...provided,
-            minHeight: '42px',
-            height: '42px',
-            maxHeight: '42px',
-            borderColor: state.isFocused ? '#86b7fe' : '#ced4da',
-            boxShadow: state.isFocused
-                ? '0 0 0 0.25rem rgba(13, 110, 253, 0.15)'
-                : 'none',
-            '&:hover': { borderColor: '#86b7fe' },
-            cursor: 'pointer',
-            borderRadius: '0.5rem',
-            backgroundColor: '#fff',
-            padding: '0px',
-            display: 'flex',
-            alignItems: 'center'
-        }),
-
-        valueContainer: (provided) => ({
-            ...provided,
-            height: '42px',
-            maxHeight: '42px',
-            minHeight: '42px',
-            padding: '2px 8px',
-            overflow: 'hidden',
-            display: 'flex',
-            flexWrap: 'nowrap',
-            alignItems: 'center',
-            gap: '2px'
-        }),
-
-        inputContainer: (provided) => ({
-            ...provided,
-            height: '42px',
-            maxHeight: '42px',
-            minHeight: '42px',
-            padding: '0px',
-            margin: '0px',
-            display: 'flex',
-            alignItems: 'center'
-        }),
-
-        input: (provided) => ({
-            ...provided,
-            height: '42px',
-            maxHeight: '42px',
-            minHeight: '42px',
-            padding: '0px',
-            margin: '0px',
-            color: '#212529',
-            fontSize: '0.9rem',
-            lineHeight: '42px'
-        }),
-
-        placeholder: (provided) => ({
-            ...provided,
-            color: '#6c757d',
-            fontSize: '0.9rem',
-            margin: '0px',
-            padding: '0px',
-            lineHeight: '42px'
-        }),
-
-        singleValue: (provided) => ({
-            ...provided,
-            color: '#212529',
-            fontSize: '0.9rem',
-            margin: '0px',
-            padding: '0px',
-            lineHeight: '42px'
-        }),
-
-        multiValue: (provided) => ({
-            ...provided,
-            backgroundColor: '#e7f1ff',
-            border: '1px solid #b6d4fe',
-            borderRadius: '14px',
-            padding: '1px 4px',
-            margin: '0 1px',
-            fontSize: '0.7rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            height: 'auto',
-            minHeight: 'auto',
-            maxHeight: '24px'
-        }),
-
-        multiValueLabel: (provided) => ({
-            ...provided,
-            color: '#0d6efd',
-            fontSize: '0.7rem',
-            fontWeight: 600,
-            padding: '0 3px',
-            lineHeight: '1',
-            margin: '0px'
-        }),
-
-        multiValueRemove: (provided) => ({
-            ...provided,
-            color: '#0d6efd',
-            cursor: 'pointer',
-            padding: '0 2px',
-            borderRadius: '3px',
-            fontSize: '0.7rem',
-            display: 'flex',
-            alignItems: 'center',
-            height: 'auto',
-            lineHeight: '1',
-            marginLeft: '2px',
-            ':hover': {
-                backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                color: '#0d6efd'
-            }
-        }),
-
-        indicators: (provided) => ({
-            ...provided,
-            height: '42px',
-            maxHeight: '42px',
-            minHeight: '42px',
-            padding: '0px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0px'
-        }),
-
-        dropdownIndicator: (provided) => ({
-            ...provided,
-            height: '42px',
-            maxHeight: '42px',
-            minHeight: '42px',
-            padding: '0 8px',
-            color: '#6c757d',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 'auto',
-            ':hover': { color: '#0d6efd' }
-        }),
-
-        clearIndicator: (provided) => ({
-            ...provided,
-            height: '42px',
-            maxHeight: '42px',
-            minHeight: '42px',
-            padding: '0 8px',
-            color: '#6c757d',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 'auto',
-            ':hover': { color: '#dc3545' }
-        }),
-
-        menu: (provided) => ({
-            ...provided,
-            zIndex: 1050,
-            borderRadius: '0.5rem',
-            boxShadow: '0 0.5rem 1rem rgba(0, 0, 0, 0.15)',
-            overflow: 'hidden',
-            marginTop: '4px',
-            border: '1px solid #dee2e6',
-            backgroundColor: '#fff'
-        }),
-
-        menuList: (provided) => ({
-            ...provided,
-            maxHeight: '280px',
-            padding: '8px'
-        }),
-
-        option: (provided, state) => ({
-            ...provided,
-            borderRadius: '6px',
-            marginBottom: '4px',
-            padding: '10px 12px',
-            cursor: 'pointer',
-            backgroundColor: state.isSelected
-                ? '#0d6efd'
-                : state.isFocused
-                    ? '#e7f1ff'
-                    : 'transparent',
-            color: state.isSelected ? '#fff' : '#212529',
-            fontWeight: state.isSelected ? '600' : '400',
-            ':active': {
-                backgroundColor: state.isSelected ? '#0b5ed7' : '#cfe2ff'
-            }
-        }),
-
-        groupHeading: (provided) => ({
-            ...provided,
-            fontSize: '0.75rem',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            color: '#6c757d',
-            padding: '8px 12px 4px'
-        }),
-
-        group: (provided) => ({
-            ...provided,
-            paddingTop: 0,
-            paddingBottom: '4px'
-        })
-    };
 
     const temFiltrosAtivos =
         termoBuscaDebounced.trim() !== '' ||
@@ -799,9 +592,9 @@ const Vacinas = () => {
             </div>
 
             {/* FILTROS */}
-            <div className="filtros-container">
+            <div className="vac-filtros">
 
-                <Row className="filtro-row g-2">
+                <Row className="vac-filtro-row g-2">
 
                     {/* BUSCA */}
                     <Col md={6}>
@@ -825,7 +618,7 @@ const Vacinas = () => {
 
                     {/* FILTRO MULTIPLO */}
                     <Col md={4}>
-                        <Select
+                        <FiltroSelect
                             options={
                                 filtroCombinadoOptions
                             }
@@ -835,11 +628,11 @@ const Vacinas = () => {
                             }
                             placeholder="Filtrar por fornecedor ou tipo..."
                             isClearable
+                            getOptionValue={(option) => `${option.type}-${option.value}`}
                             isMulti
                             closeMenuOnSelect={false}
                             hideSelectedOptions={false}
-                            styles={filtroStyles}
-                            classNamePrefix="react-select"
+
                             noOptionsMessage={() =>
                                 'Nenhuma opção encontrada'
                             }
@@ -852,10 +645,10 @@ const Vacinas = () => {
                     </Col>
 
                     {/* LIMPAR */}
-                    <Col md={2} className="filtro-botao-col">
+                    <Col md={2} className="vac-filtro-botao-col">
                         <button
                             type="button"
-                            className="filtro-limpar-btn"
+                            className="vac-filtro-limpar"
                             onClick={limparFiltros}
                             title="Limpar todos os filtros"
                         >
@@ -868,21 +661,22 @@ const Vacinas = () => {
 
                 {/* BADGES */}
                 {temFiltrosAtivos && (
-                    <div className="filtros-badges">
+                    <div className="vac-filtros-ativos">
+                        <span className="vac-filtros-legenda">Filtros ativos:</span>
 
                         {termoBuscaDebounced.trim() !== '' && (
-                            <div className="badge-filtro badge-busca">
-                                <span className="badge-tipo">
+                            <div className="vac-badge vac-badge-busca">
+                                <span className="vac-badge-tipo">
                                     Busca:
                                 </span>
 
-                                <span className="badge-valor">
+                                <span className="vac-badge-valor">
                                     "{termoBuscaDebounced}"
                                 </span>
 
                                 <button
                                     type="button"
-                                    className="badge-remover"
+                                    className="vac-badge-remover"
                                     onClick={
                                         removerFiltroBusca
                                     }
@@ -896,27 +690,27 @@ const Vacinas = () => {
                         {filtrosSelecionados.map((filtro) => (
                             <div
                                 key={`${filtro.type}-${filtro.value}`}
-                                className={`badge-filtro ${
+                                className={`vac-badge ${
                                     filtro.type ===
                                     'fornecedor'
-                                        ? 'badge-fornecedor'
-                                        : 'badge-tipo'
+                                        ? 'vac-badge-fornecedor'
+                                        : 'vac-badge-tipo-vacina'
                                 }`}
                             >
-                                <span className="badge-tipo">
+                                <span className="vac-badge-tipo">
                                     {filtro.type ===
                                     'fornecedor'
                                         ? 'Fornecedor:'
                                         : 'Tipo:'}
                                 </span>
 
-                                <span className="badge-valor">
+                                <span className="vac-badge-valor">
                                     {filtro.label}
                                 </span>
 
                                 <button
                                     type="button"
-                                    className="badge-remover"
+                                    className="vac-badge-remover"
                                     onClick={() =>
                                         removerFiltroCombinado(
                                             filtro

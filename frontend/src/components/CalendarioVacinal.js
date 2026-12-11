@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
 import { Button, Modal, Form, Row, Col, Badge, Card, Alert } from 'react-bootstrap';
 import {
     FaCalendarAlt, FaSyringe, FaPlus,
@@ -12,11 +13,18 @@ import './CalendarioVacinal.css';
 
 const API_URL = 'http://127.0.0.1:8080/api';
 
+// Datas vacinais representam dias civis, não instantes em UTC.
+const chaveData = (data) => typeof data === 'string' ? data.slice(0, 10) : '';
+const chaveDia = (ano, mes, dia) =>
+    `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+
 const CalendarioVacinal = () => {
     const [calendarios, setCalendarios] = useState([]);
     const [vacinas, setVacinas] = useState([]);
     const [pacientes, setPacientes] = useState([]);
     const [agendamentos, setAgendamentos] = useState([]);
+    const [carregandoAgendamentos, setCarregandoAgendamentos] = useState(false);
+    const [erroAgendamentos, setErroAgendamentos] = useState('');
     
     const [novoCalendario, setNovoCalendario] = useState({
         faixa_etaria: '', vacina_id: '', dose: '', intervalo_dias: '', observacoes: ''
@@ -86,23 +94,25 @@ const CalendarioVacinal = () => {
     }, []);
 
     const fetchAgendamentos = useCallback(async () => {
+        setCarregandoAgendamentos(true);
+        setErroAgendamentos('');
         try {
             const token = localStorage.getItem('auth_token');
             const response = await axios.get(`${API_URL}/agendamentos-vacinas`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             
-            const agendamentosDoMes = Array.isArray(response.data) ? response.data.filter(agr => {
-                const dataAgr = new Date(agr.data_prevista);
-                return dataAgr.getMonth() === mesAtual && dataAgr.getFullYear() === anoAtual;
-            }) : [];
-            
-            setAgendamentos(agendamentosDoMes);
+            // A API já retorna a aplicação vinculada, com paciente, profissional e vacina.
+            // Mantemos os registros para navegar entre os meses sem outra requisição.
+            setAgendamentos(Array.isArray(response.data) ? response.data : []);
         } catch (error) {
             console.error('Erro ao buscar agendamentos:', error);
             setAgendamentos([]);
+            setErroAgendamentos('Não foi possível carregar os agendamentos. Tente novamente.');
+        } finally {
+            setCarregandoAgendamentos(false);
         }
-    }, [mesAtual, anoAtual]);
+    }, []);
 
     const fetchPlanejamentoVacinal = useCallback(async () => {
         try {
@@ -127,7 +137,7 @@ const CalendarioVacinal = () => {
         if (modoCalendario === 'agendamentos') {
             fetchAgendamentos();
         }
-    }, [mesAtual, anoAtual, modoCalendario, fetchAgendamentos]);
+    }, [modoCalendario, fetchAgendamentos]);
 
     useEffect(() => {
         if (pacienteSelecionado && modoCalendario === 'planejamento') {
@@ -275,19 +285,11 @@ const CalendarioVacinal = () => {
     const getVacinasDoDia = (dia) => {
         if (!dia) return [];
 
+        const data = chaveDia(anoAtual, mesAtual, dia);
         if (modoCalendario === 'agendamentos') {
-            return agendamentos.filter(agr => {
-                const dataAgr = new Date(agr.data_prevista);
-                return dataAgr.getDate() === dia;
-            });
-        } else {
-            return planejamentoVacinal.filter(vac => {
-                const dataPrevista = new Date(vac.data_prevista_raw);
-                return dataPrevista.getDate() === dia && 
-                       dataPrevista.getMonth() === mesAtual && 
-                       dataPrevista.getFullYear() === anoAtual;
-            });
+            return agendamentos.filter(agr => chaveData(agr.data_prevista) === data);
         }
+        return planejamentoVacinal.filter(vac => chaveData(vac.data_prevista_raw) === data);
     };
 
     const ehHoje = (dia) => {
@@ -379,6 +381,14 @@ const CalendarioVacinal = () => {
                         )}
                     </div>
 
+                    {modoCalendario === 'agendamentos' && carregandoAgendamentos && (
+                        <p className="text-muted mt-3 mb-0" role="status">Carregando agendamentos...</p>
+                    )}
+                    {modoCalendario === 'agendamentos' && erroAgendamentos && (
+                        <Alert variant="danger" className="mt-3 mb-0">
+                            {erroAgendamentos} <Button variant="outline-danger" size="sm" onClick={fetchAgendamentos}>Tentar novamente</Button>
+                        </Alert>
+                    )}
                     {modoCalendario === 'planejamento' && !pacienteSelecionado && (
                         <Alert variant="info" className="mt-3 mb-0">
                             <FaUser className="me-2" />
@@ -388,7 +398,7 @@ const CalendarioVacinal = () => {
                 </Card.Body>
             </Card>
 
-            <div className="filtros-container">
+            <div className="vac-filtros vac-calendario-filtros">
                 <div className="filtro-item">
                     <label>Filtrar por Faixa Etária</label>
                     <select className="form-select" value={filtroFaixaEtaria}
@@ -403,6 +413,16 @@ const CalendarioVacinal = () => {
                     <label>Total de Registros</label>
                     <Badge bg="primary" className="total-badge">{calendariosFiltrados.length}</Badge>
                 </div>
+                {filtroFaixaEtaria && (
+                    <div className="vac-filtros-ativos">
+                        <span className="vac-filtros-legenda">Filtros ativos:</span>
+                        <span className="vac-badge">
+                            <span className="vac-badge-tipo">Faixa etária:</span>
+                            <span className="vac-badge-valor">{filtroFaixaEtaria}</span>
+                            <button type="button" className="vac-badge-remover" title="Remover filtro de faixa etária" aria-label="Remover filtro de faixa etária" onClick={() => setFiltroFaixaEtaria('')}>×</button>
+                        </span>
+                    </div>
+                )}
             </div>
 
             <Card className="calendario-mural-card">
@@ -450,7 +470,7 @@ const CalendarioVacinal = () => {
                                                     <div className="vacinas-do-dia">
                                                         {vacinasDoDia.slice(0, 2).map((vac, i) => {
                                                             const nomeVacina = modoCalendario === 'agendamentos' 
-                                                                ? vac.estoque?.vacina?.nome || vac.vacina?.nome || 'Vacina'
+                                                                ? vac.aplicacao?.estoque?.vacina?.nome || 'Vacina'
                                                                 : vac.vacina_nome || 'Vacina';
                                                             const nomeCurto = nomeVacina.replace('Vacina ', '');
                                                             
@@ -474,7 +494,7 @@ const CalendarioVacinal = () => {
                         </div>
                     </div>
 
-                    {diaSelecionado && (
+                    {diaSelecionado && !(modoCalendario === 'agendamentos' && (carregandoAgendamentos || erroAgendamentos)) && (
                         <div className="dia-selecionado-info">
                             <h5>
                                 <FaCalendarAlt className="me-2" />
@@ -490,7 +510,7 @@ const CalendarioVacinal = () => {
 
                                     {getVacinasDoDia(diaSelecionado).map((vac, idx) => {
                                         const nomeVacina = modoCalendario === 'agendamentos'
-                                            ? vac.estoque?.vacina?.nome || vac.vacina?.nome || 'Vacina'
+                                            ? vac.aplicacao?.estoque?.vacina?.nome || 'Vacina'
                                             : vac.vacina_nome || 'Vacina';
                                         
                                         return (
@@ -510,12 +530,12 @@ const CalendarioVacinal = () => {
                                                         <>
                                                             <div className="vacina-dia-detalhe">
                                                                 <FaChild className="me-1" />
-                                                                <span><strong>Paciente:</strong> {vac.paciente?.nome || 'N/A'}</span>
+                                                                <span><strong>Paciente:</strong> {vac.aplicacao?.paciente?.nome || 'N/A'}</span>
                                                             </div>
-                                                            {vac.profissional && (
+                                                            {vac.aplicacao?.profissional && (
                                                                 <div className="vacina-dia-detalhe">
                                                                     <FaUserMd className="me-1" />
-                                                                    <span><strong>Profissional:</strong> {vac.profissional.nome}</span>
+                                                                    <span><strong>Profissional:</strong> {vac.aplicacao.profissional.nome}</span>
                                                                 </div>
                                                             )}
                                                             {vac.observacoes && (
@@ -541,12 +561,9 @@ const CalendarioVacinal = () => {
 
                                                 {podeGerenciar && modoCalendario === 'agendamentos' && (
                                                     <div className="vacina-dia-acoes">
-                                                        <Button variant="info" onClick={() => handleEditar(vac)}>
-                                                            <FiEdit2 className="me-1" /> Editar
-                                                        </Button>
-                                                        <Button variant="danger" onClick={() => handleExcluir(vac.id)}>
-                                                            <FiTrash2 className="me-1" /> Excluir
-                                                        </Button>
+                                                        <Link className="btn btn-outline-primary" to="/agendamento-vacina">
+                                                            <FaCalendarAlt className="me-1" /> Gerenciar agendamentos
+                                                        </Link>
                                                     </div>
                                                 )}
                                             </div>

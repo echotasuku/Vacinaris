@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
     FaHome,
@@ -92,11 +92,11 @@ const Sidebar = ({ onLogout, userRole }) => {
     const location = useLocation();
 
     // ==========================================
-    // ✅ DADOS DO USUÁRIO LOGADO (COM LÓGICA EXCLUSIVA PARA PACIENTE)
+    // DADOS DO USUÁRIO LOGADO
     // ==========================================
     const [nomeUsuario, setNomeUsuario] = useState('Usuário');
     const [tipoUsuario, setTipoUsuario] = useState('');
-    const [pacienteId, setPacienteId] = useState(null); // ✅ Novo estado para guardar o ID
+    const [pacienteId, setPacienteId] = useState(null);
 
     useEffect(() => {
         const carregarDadosUsuario = async () => {
@@ -104,7 +104,6 @@ const Sidebar = ({ onLogout, userRole }) => {
                 const token = localStorage.getItem('auth_token');
                 if (!token) return;
 
-                // 1. Busca dados básicos do usuário autenticado
                 const response = await fetch('http://127.0.0.1:8080/api/user', {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -116,7 +115,7 @@ const Sidebar = ({ onLogout, userRole }) => {
                     const data = await response.json();
                     let nomeExibicao = data.name || data.nome || 'Usuário';
                     const role = data.role;
-                    
+
                     const tipoMap = {
                         'admin': 'Administrador',
                         'profissional': 'Profissional',
@@ -125,30 +124,10 @@ const Sidebar = ({ onLogout, userRole }) => {
                     };
                     setTipoUsuario(tipoMap[role] || 'Usuário');
 
-                    // 2. ✅ SE FOR PACIENTE: Busca o nome oficial e o ID no registro do sistema
                     if (role === 'user' || role === 'paciente') {
-                        try {
-                            const pacienteResponse = await fetch('http://127.0.0.1:8080/api/minha-carteira', {
-                                headers: {
-                                    Authorization: `Bearer ${token}`,
-                                    Accept: 'application/json'
-                                }
-                            });
-                            
-                            if (pacienteResponse.ok) {
-                                const pacienteData = await pacienteResponse.json();
-                                if (pacienteData.paciente) {
-                                    // Atualiza o nome para o nome oficial do banco de dados
-                                    if (pacienteData.paciente.nome) {
-                                        nomeExibicao = pacienteData.paciente.nome;
-                                    }
-                                    // ✅ Salva o ID para corrigir o link da Carteira Vacinal
-                                    setPacienteId(pacienteData.paciente.id);
-                                }
-                            }
-                        } catch (err) {
-                            console.warn('Fallback: usando nome do usuário.', err);
-                        }
+                        // /api/user já retorna o cadastro vinculado, sem buscar a carteira inteira.
+                        nomeExibicao = data.paciente?.nome || nomeExibicao;
+                        setPacienteId(data.paciente?.id ?? null);
                     }
 
                     setNomeUsuario(nomeExibicao);
@@ -170,10 +149,20 @@ const Sidebar = ({ onLogout, userRole }) => {
     const [quantidadeNaoLidas, setQuantidadeNaoLidas] = useState(0);
     const [alertasVistos, setAlertasVistos] = useState(false);
 
+    
+    const bellRef = useRef(null);
+
     // ==========================================
     // GRUPOS ABERTOS
     // ==========================================
     const [gruposAbertos, setGruposAbertos] = useState({});
+
+    // Abre o grupo Vacinação ao identificar o perfil do paciente.
+    useEffect(() => {
+        if (userRole === 'user' || userRole === 'paciente') {
+            setGruposAbertos((prev) => ({ ...prev, vacinacao: true }));
+        }
+    }, [userRole]);
     const toggleGrupo = (nome) => {
         setGruposAbertos((prev) => ({ ...prev, [nome]: !prev[nome] }));
     };
@@ -210,12 +199,12 @@ const Sidebar = ({ onLogout, userRole }) => {
             });
             let alertas = response.data;
             alertas = alertas.filter((alerta) => !isNotificacaoIgnorada(alerta.mensagem));
-            
+
             const notificacoesFormatadas = alertas.map((alerta, index) => ({
                 id: `alerta-${index}-${Date.now()}`,
                 data: { mensagem: alerta.mensagem, tipo: alerta.tipo }
             }));
-            
+
             setNotificacoes(notificacoesFormatadas);
             if (!alertasVistos && alertas.length > 0) {
                 setQuantidadeNaoLidas(alertas.length);
@@ -238,6 +227,12 @@ const Sidebar = ({ onLogout, userRole }) => {
         setMostrarNotificacoes((prev) => !prev);
     };
 
+    // clicar numa notificação do dropdown leva à Central e fecha o menu
+    const handleAbrirNotificacao = () => {
+        setMostrarNotificacoes(false);
+        navigate('/notificacoes');
+    };
+
     const handleIgnorarNotificacao = (mensagem, event) => {
         event.stopPropagation();
         ignorarNotificacao(mensagem);
@@ -254,16 +249,37 @@ const Sidebar = ({ onLogout, userRole }) => {
         navigate('/notificacoes');
     };
 
+    //fecha o dropdown ao clicar fora do container do sino
     useEffect(() => {
+        if (!mostrarNotificacoes) return;
+
+        const handler = (e) => {
+            if (bellRef.current && !bellRef.current.contains(e.target)) {
+                setMostrarNotificacoes(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handler);
+        return () => document.removeEventListener('mousedown', handler);
+    }, [mostrarNotificacoes]);
+
+    // ==========================================
+    // VERIFICAÇÃO PERIÓDICA (somente admin)
+    // ==========================================
+    useEffect(() => {
+        if (!isAdmin) return;
+
+        let ativo = true;
         const verificarNovosAlertas = async () => {
             try {
                 const token = localStorage.getItem('auth_token');
                 const response = await axios.get('http://127.0.0.1:8080/api/alertas', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
+                if (!ativo) return;
                 let novosAlertas = response.data;
                 novosAlertas = novosAlertas.filter((alerta) => !isNotificacaoIgnorada(alerta.mensagem));
-                
+
                 if (novosAlertas.length > 0 && !alertasVistos) {
                     setQuantidadeNaoLidas(novosAlertas.length);
                     setTemNotificacao(true);
@@ -274,10 +290,18 @@ const Sidebar = ({ onLogout, userRole }) => {
         };
         verificarNovosAlertas();
         const intervalo = setInterval(verificarNovosAlertas, 30000);
-        return () => clearInterval(intervalo);
-    }, [alertasVistos]);
+        return () => {
+            ativo = false;
+            clearInterval(intervalo);
+        };
+    }, [alertasVistos, isAdmin]);
 
+    // ==========================================
+    // ECHO / PUSHER (somente admin)
+    // ==========================================
     useEffect(() => {
+        if (!isAdmin) return;
+
         echo.channel('alertas').listen('.novo-alerta', (event) => {
             if (event.alertas) {
                 const alertasNaoIgnorados = event.alertas.filter(
@@ -291,7 +315,7 @@ const Sidebar = ({ onLogout, userRole }) => {
             }
         });
         return () => { echo.leave('alertas'); };
-    }, []);
+    }, [isAdmin]);
 
     const getIconeTipo = (tipo) => {
         switch (tipo) {
@@ -306,9 +330,6 @@ const Sidebar = ({ onLogout, userRole }) => {
     // ==========================================
     return (
         <div className="sidebar">
-            {/* ============================================================
-                INFORMAÇÕES DO USUÁRIO LOGADO
-            ============================================================ */}
             <div className="user-info-container">
                 <FaUserCircle className="user-icon" />
                 <div className="user-details">
@@ -318,45 +339,47 @@ const Sidebar = ({ onLogout, userRole }) => {
                 </div>
             </div>
 
-            {/* ============================================================
-                NOTIFICAÇÕES
-            ============================================================ */}
-            <div className="bell-container">
-                <FaBell className="sidebar-icon bell-click" onClick={handleClickSino} />
-                {temNotificacao && (
-                    <span className="notification-dot">
-                        {quantidadeNaoLidas > 0 && <span className="notification-count">{quantidadeNaoLidas}</span>}
-                    </span>
-                )}
-                {mostrarNotificacoes && (
-                    <div className="notification-dropdown">
-                        {notificacoes.length === 0 ? (
-                            <div className="notification-item">Nenhum alerta no momento</div>
-                        ) : (
-                            <>
-                                {notificacoes.slice(0, 5).map((n) => (
-                                    <div key={n.id} className="notification-item-wrapper">
-                                        <div className="notification-item">
-                                            {getIconeTipo(n.data?.tipo)}
-                                            <span className="notification-text">{n.data?.mensagem || n.mensagem}</span>
+            {/* NOTIFICAÇÕES — somente admin */}
+            {isAdmin && (
+                <div className="bell-container" ref={bellRef}>
+                    <FaBell className="sidebar-icon bell-click" onClick={handleClickSino} />
+                    {temNotificacao && (
+                        <span className="notification-dot">
+                            {quantidadeNaoLidas > 0 && <span className="notification-count">{quantidadeNaoLidas}</span>}
+                        </span>
+                    )}
+                    {mostrarNotificacoes && (
+                        <div className="notification-dropdown">
+                            {notificacoes.length === 0 ? (
+                                <div className="notification-item">Nenhum alerta no momento</div>
+                            ) : (
+                                <>
+                                    {notificacoes.slice(0, 5).map((n) => (
+                                        <div key={n.id} className="notification-item-wrapper">
+                                            <div
+                                                className="notification-item"
+                                                style={{ cursor: 'pointer' }}
+                                                title="Ver na Central de Notificações"
+                                                onClick={handleAbrirNotificacao}
+                                            >
+                                                {getIconeTipo(n.data?.tipo)}
+                                                <span className="notification-text">{n.data?.mensagem || n.mensagem}</span>
+                                            </div>
+                                            <button className="btn-ignorar" onClick={(e) => handleIgnorarNotificacao(n.data.mensagem, e)} title="Ignorar">
+                                                <FaTimes />
+                                            </button>
                                         </div>
-                                        <button className="btn-ignorar" onClick={(e) => handleIgnorarNotificacao(n.data.mensagem, e)} title="Ignorar">
-                                            <FaTimes />
-                                        </button>
+                                    ))}
+                                    <div className="notification-item ver-todas" onClick={verTodasNotificacoes}>
+                                        Ver todas as notificações
                                     </div>
-                                ))}
-                                <div className="notification-item ver-todas" onClick={verTodasNotificacoes}>
-                                    Ver todas as notificações
-                                </div>
-                            </>
-                        )}
-                    </div>
-                )}
-            </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
 
-            {/* ============================================================
-                HOME
-            ============================================================ */}
             <NavLink to="/home" className="sidebar-item">
                 <div className="sidebar-item-content">
                     <FaHome className="sidebar-icon" />
@@ -364,9 +387,6 @@ const Sidebar = ({ onLogout, userRole }) => {
                 </div>
             </NavLink>
 
-            {/* ============================================================
-                DASHBOARD — SÓ ADMIN
-            ============================================================ */}
             {isAdmin && (
                 <NavLink to="/dashboard" className={({ isActive }) => `sidebar-item ${isActive ? 'ativo' : ''}`}>
                     <div className="sidebar-item-content">
@@ -376,9 +396,6 @@ const Sidebar = ({ onLogout, userRole }) => {
                 </NavLink>
             )}
 
-            {/* ============================================================
-                PERFIL
-            ============================================================ */}
             <NavLink to="/perfil" className={({ isActive }) => `sidebar-item ${isActive ? 'ativo' : ''}`}>
                 <div className="sidebar-item-content">
                     <FaUser className="sidebar-icon" />
@@ -386,9 +403,6 @@ const Sidebar = ({ onLogout, userRole }) => {
                 </div>
             </NavLink>
 
-            {/* ============================================================
-                GRUPO: VACINAÇÃO
-            ============================================================ */}
             <GrupoSidebar
                 titulo={GRUPOS.vacinacao.titulo}
                 icone={<FaSyringe className="sidebar-icon" />}
@@ -398,19 +412,13 @@ const Sidebar = ({ onLogout, userRole }) => {
             >
                 {canAccessProfessional && <SubItemSidebar to="/agendamento-vacina">Agendamento de Vacinas</SubItemSidebar>}
                 <SubItemSidebar to="/recomendacao-vacina">Recomendação de Vacinas</SubItemSidebar>
-                
-                {/* ✅ LINK CORRIGIDO: Se tiver pacienteId (usuário comum), usa o ID real. Senão, mantém o padrão para admin/profissional */}
                 <SubItemSidebar to={pacienteId ? `/carteira-vacinal/${pacienteId}` : "/carteira-vacinal/:pacienteId"}>
                     Carteira Vacinal
                 </SubItemSidebar>
-                
                 {canAccessProfessional && <SubItemSidebar to="/aplicacoes">Aplicações</SubItemSidebar>}
                 {canAccessProfessional && <SubItemSidebar to="/planejamento-vacinal">Planejamento Vacinal</SubItemSidebar>}
             </GrupoSidebar>
 
-            {/* ============================================================
-                GRUPO: ATENDIMENTO
-            ============================================================ */}
             {canAccessProfessional && (
                 <GrupoSidebar
                     titulo={GRUPOS.atendimento.titulo}
@@ -424,9 +432,6 @@ const Sidebar = ({ onLogout, userRole }) => {
                 </GrupoSidebar>
             )}
 
-            {/* ============================================================
-                GRUPO: ADMINISTRAÇÃO
-            ============================================================ */}
             {isAdmin && (
                 <GrupoSidebar
                     titulo={GRUPOS.administracao.titulo}
@@ -444,9 +449,6 @@ const Sidebar = ({ onLogout, userRole }) => {
                 </GrupoSidebar>
             )}
 
-            {/* ============================================================
-                LOGOUT
-            ============================================================ */}
             <div className="sidebar-item logout" onClick={onLogout}>
                 <div className="sidebar-item-content">
                     <FaSignOutAlt className="sidebar-icon" />

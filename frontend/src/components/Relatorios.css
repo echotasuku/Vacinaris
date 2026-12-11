@@ -584,24 +584,24 @@
 }
 
 /* ===== MODAL ===== */
-.modal-content {
+.relatorios-edicao-modal .modal-content {
     border-radius: 8px !important;
     border: none !important;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
 }
 
-.modal-header {
-    background-color: #212529 !important;
+.relatorios-edicao-modal .modal-header {
+    background-color: #0d6efd !important;
     color: white !important;
-    border-bottom: 1px solid #000 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .2) !important;
     border-radius: 8px 8px 0 0 !important;
 }
 
-.modal-header .modal-title {
+.relatorios-edicao-modal .modal-header .modal-title {
     color: white !important;
 }
 
-.modal-header .btn-close {
+.relatorios-edicao-modal .modal-header .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%) !important;
 }
 
@@ -728,3 +728,70 @@
     color: #dc3545 !important;
 }
 
+
+
+/* =============================================================
+   MODAL DE EDIÇÃO DE VACINAÇÃO — isolado dos demais componentes.
+   Rolagem somente no conteúdo; cabeçalho e botões sempre visíveis.
+   ============================================================= */
+.relatorios-edicao-modal .modal-dialog {
+    width: min(760px, calc(100vw - 32px)) !important;
+    max-width: 760px !important;
+    min-height: 0 !important;
+    margin: 1rem auto !important;
+}
+.relatorios-edicao-modal .modal-content {
+    max-width: none;
+    width: 100%;
+    max-height: calc(100vh - 2rem);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px !important;
+    background: #fff;
+}
+.relatorios-edicao-modal .modal-content > form {
+    min-height: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.relatorios-edicao-modal .modal-header {
+    flex: 0 0 auto;
+    padding: 1rem 1.5rem;
+    text-align: left;
+    border-radius: 10px 10px 0 0 !important;
+}
+.relatorios-edicao-modal .modal-header .modal-title {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+.relatorios-edicao-modal .modal-body {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1.25rem 1.5rem;
+}
+.relatorios-edicao-modal .modal-footer {
+    position: static;
+    flex: 0 0 auto;
+    padding: 1rem 1.5rem;
+    background-color: #fff;
+    border-top: 1px solid #e9ecef;
+    gap: .5rem;
+}
+.relatorios-edicao-modal .modal-body .row > [class*="col-"] {
+    min-width: 0;
+}
+.relatorios-edicao-modal .modal-body .form-control,
+.relatorios-edicao-modal .modal-body .form-select {
+    max-width: 100%;
+}
+@media (max-width: 575.98px) {
+    .relatorios-edicao-modal .modal-header,
+    .relatorios-edicao-modal .modal-body,
+    .relatorios-edicao-modal .modal-footer { padding: 1rem; }
+}

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use App\Models\Paciente;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\VacinaController;
 use App\Http\Controllers\EsquemaVacinalController;
@@ -25,7 +26,26 @@ use Illuminate\Support\Facades\Broadcast;
 // USUÁRIO AUTENTICADO
 // =====================================================
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+    $user = $request->user();
+
+    // Preserva os dados da conta. Para o paciente, acrescenta somente
+    // o identificador e o nome do cadastro vinculado ao e-mail autenticado.
+    if (in_array($user->role, ['user', 'paciente'], true)) {
+        $paciente = null;
+        if (!empty($user->email)) {
+            // Mesmo critério utilizado pela carteira vacinal.
+            $paciente = Paciente::whereRaw(
+                'LOWER(TRIM(email)) = ?',
+                [strtolower(trim($user->email))]
+            )->first(['id', 'nome']);
+        }
+
+        return response()->json(array_merge($user->toArray(), [
+            'paciente' => $paciente,
+        ]));
+    }
+
+    return $user;
 });
 
 // =====================================================
@@ -152,7 +172,6 @@ Route::middleware([
         [VacinaController::class, 'planejamento']
     );
     
-    // ✅ NOVA ROTA: Planejamento Vacinal com cálculo automático
     Route::get(
         '/planejamento-vacinal/{pacienteId}',
         [PlanejamentoVacinalController::class, 'gerarRecomendacoes']

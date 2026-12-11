@@ -3,7 +3,6 @@ import {
     FaUserCircle,
     FaEnvelope,
     FaUserTag,
-    FaSyringe,
     FaShieldAlt,
     FaUser
 } from 'react-icons/fa';
@@ -119,7 +118,8 @@ const Perfil = () => {
                 return 'Profissional';
 
             case 'user':
-                return 'Usuário';
+            case 'paciente':
+                return 'Paciente';
 
             default:
                 return 'Usuário';
@@ -265,9 +265,9 @@ const Perfil = () => {
 
                     <h3 className="perfil-nome">
 
-                        {usuario.name ||
-                         usuario.nome ||
-                         'Usuário'}
+                        {((usuario.role === 'user' || usuario.role === 'paciente')
+                            ? usuario.paciente?.nome
+                            : null) || usuario.name || usuario.nome || 'Usuário'}
 
                     </h3>
 
@@ -346,36 +346,6 @@ const Perfil = () => {
 
 
                     </div>
-
-
-                    {/* ÁREA VACINAL */}
-
-                    {usuario.role === 'user' && (
-
-                        <div className="perfil-vacinal">
-
-                            <div className="perfil-vacinal-icon">
-
-                                <FaSyringe />
-
-                            </div>
-
-                            <div>
-
-                                <strong>
-                                    Sua carteira vacinal
-                                </strong>
-
-                                <span>
-                                    Consulte suas vacinações,
-                                    recomendações e agendamentos.
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    )}
 
 
                 </Card.Body>

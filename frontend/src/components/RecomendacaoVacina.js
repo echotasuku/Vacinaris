@@ -1,3 +1,4 @@
+import FiltroSelect from './FiltroSelect';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
@@ -24,11 +25,6 @@ const tipoIcones = {
 // CORES DOS CHIPS POR TIPO
 // ==========================================
 
-const chipCores = {
-    paciente:     { bg: '#e7f1ff', cor: '#0d6efd', borda: '#b6d4fe' },
-    vacina:       { bg: '#f0e7fb', cor: '#6f42c1', borda: '#d4bdf5' },
-    status:       { bg: '#e6f4ea', cor: '#198754', borda: '#a3cfbb' }
-};
 
 // ==========================================
 // COMPONENTES CUSTOMIZADOS DO SELECT DE FILTRO
@@ -266,136 +262,6 @@ const RecomendacaoVacina = () => {
     // ESTILOS DO SELECT DE FILTRO
     // ==========================================
 
-    const filtroStyles = {
-        control: (provided, state) => ({
-            ...provided,
-            minHeight: '42px',
-            borderColor: state.isFocused ? '#86b7fe' : '#ced4da',
-            boxShadow: state.isFocused
-                ? '0 0 0 0.25rem rgba(13, 110, 253, 0.15)'
-                : 'none',
-            '&:hover': { borderColor: '#86b7fe' },
-            cursor: 'pointer',
-            borderRadius: '0.5rem',
-            backgroundColor: '#fff'
-        }),
-
-        valueContainer: (provided) => ({
-            ...provided,
-            padding: '2px 8px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '4px'
-        }),
-
-        input: (provided, state) => ({
-            ...provided,
-            color: '#212529',
-            width: state.selectProps.menuIsOpen ? '100%' : '1px',
-            opacity: state.selectProps.menuIsOpen ? 1 : 0,
-            pointerEvents: state.selectProps.menuIsOpen ? 'auto' : 'none'
-        }),
-
-        placeholder: (provided) => ({
-            ...provided,
-            color: '#6c757d',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            maxWidth: '100%'
-        }),
-
-        multiValue: (provided, state) => {
-            const c = chipCores[state.data.type] || chipCores.paciente;
-            return {
-                ...provided,
-                backgroundColor: c.bg,
-                border: `1px solid ${c.borda}`,
-                borderRadius: 20,
-                padding: '3px 8px',
-                margin: '2px',
-                display: 'flex',
-                alignItems: 'center'
-            };
-        },
-
-        multiValueLabel: (provided, state) => {
-            const c = chipCores[state.data.type] || chipCores.paciente;
-            return {
-                ...provided,
-                color: c.cor,
-                fontSize: '0.83rem',
-                fontWeight: 600,
-                padding: 0
-            };
-        },
-
-        multiValueRemove: (provided, state) => {
-            const c = chipCores[state.data.type] || chipCores.paciente;
-            return {
-                ...provided,
-                color: c.cor,
-                cursor: 'pointer',
-                padding: '0 4px',
-                borderRadius: 4,
-                ':hover': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.08)',
-                    color: c.cor
-                }
-            };
-        },
-
-        dropdownIndicator: (provided) => ({
-            ...provided,
-            color: '#6c757d',
-            ':hover': { color: '#0d6efd' }
-        }),
-
-        clearIndicator: (provided) => ({
-            ...provided,
-            color: '#6c757d',
-            ':hover': { color: '#dc3545' }
-        }),
-
-        menu: (provided) => ({
-            ...provided,
-            zIndex: 1050,
-            borderRadius: '0.5rem',
-            boxShadow: '0 0.5rem 1rem rgba(0, 0, 0, 0.15)',
-            overflow: 'hidden',
-            marginTop: '4px',
-            border: '1px solid #dee2e6'
-        }),
-
-        menuList: (provided) => ({
-            ...provided,
-            maxHeight: '280px',
-            padding: '8px'
-        }),
-
-        option: (provided, state) => ({
-            ...provided,
-            borderRadius: '6px',
-            marginBottom: '4px',
-            padding: '10px 12px',
-            cursor: 'pointer',
-            backgroundColor: state.isSelected
-                ? '#0d6efd'
-                : state.isFocused
-                    ? '#e7f1ff'
-                    : 'transparent',
-            color: state.isSelected ? '#fff' : '#212529',
-            fontWeight: state.isSelected ? '600' : '400',
-            ':active': {
-                backgroundColor: state.isSelected ? '#0b5ed7' : '#cfe2ff'
-            }
-        }),
-
-        menuPortal: (provided) => ({
-            ...provided,
-            zIndex: 9999
-        })
-    };
 
     // ==========================================
     // ESTILOS DOS SELECTS DO MODAL
@@ -417,12 +283,26 @@ const RecomendacaoVacina = () => {
 
         input: (provided) => ({
             ...provided,
-            color: '#212529 !important'
+            color: '#212529'
+        }),
+
+        valueContainer: (provided) => ({
+            ...provided,
+            minHeight: '36px',
+            padding: '2px 8px',
+            overflow: 'visible'
+        }),
+
+        inputContainer: (provided) => ({
+            ...provided,
+            color: '#212529',
+            margin: 0,
+            padding: 0
         }),
 
         singleValue: (provided) => ({
             ...provided,
-            color: '#212529 !important',
+            color: '#212529',
             fontWeight: 500
         }),
 
@@ -480,13 +360,13 @@ const RecomendacaoVacina = () => {
                 const nomeVacina = recomendacao.vacina?.nome?.toLowerCase() || '';
 
                 return (
-                    nomePaciente.includes(termo) ||
+                    (canManage && nomePaciente.includes(termo)) ||
                     nomeVacina.includes(termo)
                 );
             });
         }
 
-        if (filtrosSelecionados.length > 0) {
+        if (canManage && filtrosSelecionados.length > 0) {
 
             const pacientesSelecionados = filtrosSelecionados
                 .filter((f) => f.type === 'paciente')
@@ -523,7 +403,7 @@ const RecomendacaoVacina = () => {
 
         setRecomendacoesFiltradas(filtrados);
 
-    }, [recomendacoes, termoBusca, filtrosSelecionados]);
+    }, [recomendacoes, termoBusca, filtrosSelecionados, canManage]);
 
     useEffect(() => {
         filtrarRecomendacoes();
@@ -797,19 +677,19 @@ const RecomendacaoVacina = () => {
             </div>
 
             {/* FILTROS */}
-            <div className="filtros-container">
+            <div className="vac-filtros">
 
-                <Row className="filtro-row g-2">
+                <Row className="vac-filtro-row g-2">
 
                     {/* BUSCA */}
-                    <Col md={4}>
+                    <Col md={4} style={canManage ? undefined : { flex: "1 1 100%", maxWidth: "550px" }}>
                         <div className="input-group">
                             <span className="input-group-text">
                                 <FiSearch size={18} />
                             </span>
                             <Form.Control
-                                type="text"
-                                placeholder="Buscar por paciente ou vacina..."
+                                type={canManage ? "text" : "search"}
+                                placeholder={canManage ? "Buscar por paciente ou vacina..." : "Buscar por vacina..."}
                                 value={termoBusca}
                                 onChange={(e) => setTermoBusca(e.target.value)}
                                 className="input-busca"
@@ -817,54 +697,59 @@ const RecomendacaoVacina = () => {
                         </div>
                     </Col>
 
-                    {/* FILTRO MULTIPLO */}
-                    <Col md={5}>
-                        <Select
-                            options={filtroCombinadoOptions}
-                            value={filtrosSelecionados}
-                            onChange={handleFiltroChange}
-                            getOptionValue={(option) => `${option.type}-${option.value}`}
-                            components={filtroComponents}
-                            isMulti
-                            closeMenuOnSelect={false}
-                            hideSelectedOptions={false}
-                            isClearable
-                            isSearchable
-                            placeholder="Filtrar..."
-                            classNamePrefix="react-select"
-                            styles={filtroStyles}
-                            menuPortalTarget={document.body}
-                            noOptionsMessage={() => 'Nenhuma opção encontrada'}
-                            formatOptionLabel={formatOptionLabel}
-                        />
-                    </Col>
+                    {canManage && (
+                        <>
+                            {/* FILTRO MULTIPLO */}
+                            <Col md={5}>
+                                <FiltroSelect
+                                    options={filtroCombinadoOptions}
+                                    value={filtrosSelecionados}
+                                    onChange={handleFiltroChange}
+                                    getOptionValue={(option) => `${option.type}-${option.value}`}
+                                    components={filtroComponents}
+                                    isMulti
+                                    closeMenuOnSelect={false}
+                                    hideSelectedOptions={false}
+                                    isClearable
+                                    isSearchable
+                                    placeholder="Filtrar..."
 
-                    {/* LIMPAR */}
-                    <Col md={3} className="filtro-botao-col">
-                        <button
-                            type="button"
-                            className="filtro-limpar-btn"
-                            onClick={limparFiltros}
-                            title="Limpar todos os filtros"
-                        >
-                            <FiRotateCcw size={15} />
-                            <span>Limpar Filtros</span>
-                        </button>
-                    </Col>
+
+                                    menuPortalTarget={document.body}
+                                    noOptionsMessage={() => 'Nenhuma opção encontrada'}
+                                    formatOptionLabel={formatOptionLabel}
+                                />
+                            </Col>
+
+                            {/* LIMPAR */}
+                            <Col xs="auto" className="vac-filtro-botao-col">
+                                <button
+                                    type="button"
+                                    className="vac-filtro-limpar"
+                                    onClick={limparFiltros}
+                                    title="Limpar todos os filtros"
+                                >
+                                    <FiRotateCcw size={15} />
+                                    <span>Limpar Filtros</span>
+                                </button>
+                            </Col>
+                        </>
+                    )}
 
                 </Row>
 
                 {/* BADGES */}
-                {(filtrosSelecionados.length > 0 || termoBusca) && (
-                    <div className="filtros-badges">
+                {canManage && (filtrosSelecionados.length > 0 || termoBusca) && (
+                    <div className="vac-filtros-ativos">
+                        <span className="vac-filtros-legenda">Filtros ativos:</span>
 
                         {termoBusca && (
-                            <div className="badge-filtro badge-busca">
-                                <span className="badge-tipo">Busca:</span>
-                                <span className="badge-valor">{termoBusca}</span>
+                            <div className="vac-badge vac-badge-busca">
+                                <span className="vac-badge-tipo">Busca:</span>
+                                <span className="vac-badge-valor">{termoBusca}</span>
                                 <button
                                     type="button"
-                                    className="badge-remover"
+                                    className="vac-badge-remover"
                                     onClick={() => setTermoBusca('')}
                                     title="Remover busca"
                                 >
@@ -876,14 +761,14 @@ const RecomendacaoVacina = () => {
                         {filtrosSelecionados.map((filtro) => (
                             <div
                                 key={`${filtro.type}-${filtro.value}`}
-                                className={`badge-filtro badge-${filtro.type}`}
+                                className={`vac-badge vac-badge-${filtro.type}`}
                             >
-                                <span className="badge-icone">{tipoIcones[filtro.type]}</span>
-                                <span className="badge-tipo">{getTipoBadge(filtro.type)}:</span>
-                                <span className="badge-valor">{filtro.label}</span>
+                                <span className="vac-badge-icone">{tipoIcones[filtro.type]}</span>
+                                <span className="vac-badge-tipo">{getTipoBadge(filtro.type)}:</span>
+                                <span className="vac-badge-valor">{filtro.label}</span>
                                 <button
                                     type="button"
-                                    className="badge-remover"
+                                    className="vac-badge-remover"
                                     onClick={() => removerFiltro(filtro)}
                                     title={`Remover filtro de ${getTipoBadge(filtro.type)}`}
                                 >
@@ -935,7 +820,7 @@ const RecomendacaoVacina = () => {
                                     }
                                     onChange={(option) => handleInputChange(option, 'paciente_id')}
                                     placeholder="Selecione o paciente"
-                                    classNamePrefix="react-select"
+                                    classNamePrefix="recomendacao-modal-select"
                                     styles={modalSelectStyles}
                                     isClearable
                                 />
@@ -958,7 +843,7 @@ const RecomendacaoVacina = () => {
                                     }
                                     onChange={(option) => handleInputChange(option, 'vacina_id')}
                                     placeholder="Selecione a vacina"
-                                    classNamePrefix="react-select"
+                                    classNamePrefix="recomendacao-modal-select"
                                     styles={modalSelectStyles}
                                     isClearable
                                 />
@@ -1040,11 +925,17 @@ const RecomendacaoVacina = () => {
                                 >
                                     <div className="text-muted">
                                         <p className="mb-1">
-                                            {termoBusca || filtrosSelecionados.length > 0
-                                                ? 'Nenhuma recomendação encontrada com os filtros aplicados.'
+                                            {termoBusca || (canManage && filtrosSelecionados.length > 0)
+                                                ? (canManage
+                                                    ? 'Nenhuma recomendação encontrada com os filtros aplicados.'
+                                                    : 'Nenhuma recomendação encontrada para esta busca.')
                                                 : 'Nenhuma recomendação de vacina registrada.'}
                                         </p>
-                                        <small>Tente ajustar os filtros de busca</small>
+                                        {canManage ? (
+                                            <small>Tente ajustar os filtros de busca</small>
+                                        ) : termoBusca ? (
+                                            <small>Tente buscar por outro nome de vacina.</small>
+                                        ) : null}
                                     </div>
                                 </td>
                             </tr>

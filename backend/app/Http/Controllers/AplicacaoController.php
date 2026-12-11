@@ -9,13 +9,22 @@ use Illuminate\Support\Facades\Validator;
 
 class AplicacaoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return Aplicacao::with([
+        $query = Aplicacao::with([
             'profissional',
             'paciente',
             'estoque.vacina'
-        ])->get();
+        ]);
+
+        // O Planejamento Vacinal já envia paciente_id. Filtrar no banco evita
+        // transferir o histórico de todos os pacientes para essa tela.
+        if ($request->has('paciente_id')) {
+            $dados = $request->validate(['paciente_id' => 'required|integer|min:1']);
+            $query->where('paciente_id', $dados['paciente_id']);
+        }
+
+        return $query->get();
     }
 
     public function store(Request $request)

@@ -301,9 +301,9 @@ const Profissionais = () => {
             </div>
 
             {/* FILTROS */}
-            <div className="filtros-container">
+            <div className="vac-filtros">
 
-                <Row className="filtro-row g-2">
+                <Row className="vac-filtro-row g-2">
 
                     {/* BUSCA */}
                     <Col md={9}>
@@ -322,10 +322,10 @@ const Profissionais = () => {
                     </Col>
 
                     {/* LIMPAR */}
-                    <Col md={3} className="filtro-botao-col">
+                    <Col md={3} className="vac-filtro-botao-col">
                         <button
                             type="button"
-                            className="filtro-limpar-btn"
+                            className="vac-filtro-limpar"
                             onClick={limparBusca}
                             title="Limpar busca"
                         >
@@ -338,13 +338,14 @@ const Profissionais = () => {
 
                 {/* BADGES */}
                 {termoBusca && (
-                    <div className="filtros-badges">
-                        <div className="badge-filtro badge-busca">
-                            <span className="badge-tipo">Busca:</span>
-                            <span className="badge-valor">{termoBusca}</span>
+                    <div className="vac-filtros-ativos">
+                        <span className="vac-filtros-legenda">Filtros ativos:</span>
+                        <div className="vac-badge vac-badge-busca">
+                            <span className="vac-badge-tipo">Busca:</span>
+                            <span className="vac-badge-valor">{termoBusca}</span>
                             <button
                                 type="button"
-                                className="badge-remover"
+                                className="vac-badge-remover"
                                 onClick={() => setTermoBusca('')}
                                 title="Remover busca"
                             >

@@ -21,7 +21,7 @@ class RecomendacaoVacinaController extends Controller
     {
         $user = $request->user();
 
-        // Admin e profissional podem acessar qualquer paciente
+        // Admin e profissional podem acessar qualquer paciente.
         if (
             $user->role === 'admin' ||
             $user->role === 'profissional'
@@ -29,7 +29,7 @@ class RecomendacaoVacinaController extends Controller
             return null;
         }
 
-        // Usuário comum
+        // Usuário comum.
         if (empty($user->email)) {
             return response()->json([
                 'error' => 'Usuário não possui e-mail cadastrado.'
@@ -54,21 +54,17 @@ class RecomendacaoVacinaController extends Controller
         return null;
     }
 
-
     /**
      * Lista recomendações.
      *
-     * Admin/profissional:
-     * retorna todas.
-     *
-     * Usuário comum:
-     * retorna somente as do paciente vinculado ao seu e-mail.
+     * Admin/profissional: retorna todas.
+     * Usuário comum: retorna somente as do paciente vinculado ao seu e-mail.
      */
     public function index(Request $request)
     {
         $user = $request->user();
 
-        // Admin e profissional podem consultar todas
+        // Admin e profissional podem consultar todas.
         if (
             $user->role === 'admin' ||
             $user->role === 'profissional'
@@ -81,13 +77,13 @@ class RecomendacaoVacinaController extends Controller
             );
         }
 
-        // Usuário comum procura seu paciente pelo e-mail
+        // Usuário comum procura seu paciente pelo e-mail.
         $paciente = Paciente::where(
             'email',
             $user->email
         )->first();
 
-        // Ainda não existe paciente associado
+        // Ainda não existe paciente associado.
         if (!$paciente) {
             return response()->json([
                 'paciente' => null,
@@ -105,15 +101,10 @@ class RecomendacaoVacinaController extends Controller
         return response()->json($recomendacoes);
     }
 
-
     /**
      * Cadastro de recomendação.
-     *
-     * Somente profissional/admin devem chegar aqui,
-     * pois a rota será protegida pelo middleware.
-     *
-     * Depois de criar a recomendação,
-     * coloca um Job na fila para enviar o e-mail ao paciente.
+     * Somente profissional/admin devem chegar aqui, pois a rota é protegida pelo middleware.
+     * Depois de criar a recomendação, coloca um Job na fila para enviar o e-mail ao paciente.
      */
     public function store(Request $request)
     {
@@ -121,7 +112,8 @@ class RecomendacaoVacinaController extends Controller
             'paciente_id' => 'required|exists:pacientes,id',
             'vacina_id' => 'required|exists:vacinas,id',
             'data_recomendada' => 'required|date',
-            'status' => 'required|in:pendente,aplicada',
+            // Aceita os status do React e preserva compatibilidade com "aplicada".
+            'status' => 'required|in:pendente,aplicada,realizada,cancelada',
         ]);
 
         if ($validator->fails()) {
@@ -131,33 +123,22 @@ class RecomendacaoVacinaController extends Controller
             );
         }
 
-        // Cria a recomendação normalmente
+        // Cria a recomendação normalmente.
         $recomendacao = RecomendacaoVacina::create(
             $request->all()
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | ENVIO DO E-MAIL
-        |--------------------------------------------------------------------------
-        */
-
-        // Busca o paciente
+        // Busca o paciente.
         $paciente = Paciente::find(
             $recomendacao->paciente_id
         );
 
-        // Busca a vacina
+        // Busca a vacina.
         $vacina = Vacina::find(
             $recomendacao->vacina_id
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | COLOCA O ENVIO NA FILA
-        |--------------------------------------------------------------------------
-        */
-
+        // Coloca o envio na fila.
         if (
             $paciente &&
             !empty($paciente->email) &&
@@ -175,7 +156,6 @@ class RecomendacaoVacinaController extends Controller
             201
         );
     }
-
 
     /**
      * Consulta uma recomendação específica.
@@ -199,11 +179,9 @@ class RecomendacaoVacinaController extends Controller
         return response()->json($recomendacao);
     }
 
-
     /**
      * Atualiza recomendação.
-     *
-     * A rota será protegida pelo middleware profissional.
+     * A rota é protegida pelo middleware profissional (que também aceita admin).
      */
     public function update(Request $request, $id)
     {
@@ -213,7 +191,8 @@ class RecomendacaoVacinaController extends Controller
             'paciente_id' => 'required|exists:pacientes,id',
             'vacina_id' => 'required|exists:vacinas,id',
             'data_recomendada' => 'required|date',
-            'status' => 'required|in:pendente,aplicada',
+            // Aceita os status do React e preserva compatibilidade com "aplicada".
+            'status' => 'required|in:pendente,aplicada,realizada,cancelada',
         ]);
 
         if ($validator->fails()) {
@@ -232,26 +211,21 @@ class RecomendacaoVacinaController extends Controller
         );
     }
 
-
     /**
      * Exclui recomendação.
-     *
-     * A rota será protegida pelo middleware profissional.
+     * A rota é protegida pelo middleware profissional (que também aceita admin).
      */
     public function destroy($id)
     {
-        $recomendacao =
-            RecomendacaoVacina::findOrFail($id);
+        $recomendacao = RecomendacaoVacina::findOrFail($id);
 
         $recomendacao->delete();
 
         return response()->noContent();
     }
 
-
     /**
      * Gera recomendações automáticas.
-     *
      * Somente profissional/admin devem acessar.
      */
     public function gerarAutomaticas($pacienteId)
@@ -265,32 +239,24 @@ class RecomendacaoVacinaController extends Controller
         $recomendacoesCriadas = [];
 
         foreach ($vacinas as $vacina) {
-
             $jaAplicada = $paciente
                 ->aplicacoes
                 ->where('vacina_id', $vacina->id)
                 ->count() > 0;
 
             if (!$jaAplicada) {
+                $recomendacao = RecomendacaoVacina::firstOrCreate(
+                    [
+                        'paciente_id' => $paciente->id,
+                        'vacina_id' => $vacina->id,
+                    ],
+                    [
+                        'data_recomendada' => now(),
+                        'status' => 'pendente',
+                    ]
+                );
 
-                $recomendacao =
-                    RecomendacaoVacina::firstOrCreate(
-                        [
-                            'paciente_id' => $paciente->id,
-                            'vacina_id' => $vacina->id,
-                        ],
-                        [
-                            'data_recomendada' => now(),
-                            'status' => 'pendente',
-                        ]
-                    );
-
-                /*
-                |--------------------------------------------------------------------------
-                | ENVIA E-MAIL PARA RECOMENDAÇÃO AUTOMÁTICA
-                |--------------------------------------------------------------------------
-                */
-
+                // Envia e-mail para recomendação automática.
                 if (
                     $paciente &&
                     !empty($paciente->email)
@@ -302,8 +268,7 @@ class RecomendacaoVacinaController extends Controller
                     );
                 }
 
-                $recomendacoesCriadas[] =
-                    $recomendacao;
+                $recomendacoesCriadas[] = $recomendacao;
             }
         }
 

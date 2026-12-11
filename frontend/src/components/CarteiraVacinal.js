@@ -622,6 +622,7 @@ const CarteiraVacinal = () => {
         } catch (error) {
             return data; // Retorna o original se algo der muito errado
         }
+
     };
 
 
@@ -634,12 +635,43 @@ const CarteiraVacinal = () => {
         if (!hora) {
 
             return 'Não informado';
+
         }
 
 
         return hora.slice(
             0,
             5
+        );
+
+    };
+
+
+    // =====================================================
+    // ✅ FORMATAR CPF (MÁSCARA)
+    //
+    // Aceita o valor vindo do banco com ou sem pontuação:
+    // limpa tudo que não for dígito e reaplica a máscara
+    // 000.000.000-00. Se não tiver 11 dígitos, devolve o
+    // valor original sem quebrar a tela.
+    // =====================================================
+
+    const formatarCpf = (cpf) => {
+
+        if (!cpf) {
+            return 'Não informado';
+        }
+
+        const digitos =
+            String(cpf).replace(/\D/g, '');
+
+        if (digitos.length !== 11) {
+            return cpf;
+        }
+
+        return digitos.replace(
+            /(\d{3})(\d{3})(\d{3})(\d{2})/,
+            '$1.$2.$3-$4'
         );
 
     };
@@ -1108,8 +1140,12 @@ const CarteiraVacinal = () => {
                                         </small>
 
 
+                                        {/* ✅ CPF COM MÁSCARA 000.000.000-00 */}
+
                                         <strong>
-                                            {paciente.cpf}
+                                            {formatarCpf(
+                                                paciente.cpf
+                                            )}
                                         </strong>
 
                                     </div>
@@ -1195,6 +1231,14 @@ const CarteiraVacinal = () => {
                                                         Vacina
                                                     </th>
 
+                                                    {/* ✅ RN05: coluna de lote visível
+                                                        APENAS para Admin/Profissional */}
+                                                    {canSelectPatients && (
+                                                        <th>
+                                                            Lote
+                                                        </th>
+                                                    )}
+
                                                     <th>
                                                         Data
                                                     </th>
@@ -1244,6 +1288,24 @@ const CarteiraVacinal = () => {
                                                                 </strong>
 
                                                             </td>
+
+
+                                                            {/* ✅ RN05: LOTE — só Admin/Profissional */}
+
+                                                            {canSelectPatients && (
+
+                                                                <td>
+
+                                                                    {
+                                                                        aplicacao
+                                                                            ?.estoque
+                                                                            ?.lote ||
+                                                                        '-'
+                                                                    }
+
+                                                                </td>
+
+                                                            )}
 
 
                                                             {/* DATA */}

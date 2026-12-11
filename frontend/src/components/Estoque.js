@@ -1,3 +1,4 @@
+import FiltroSelect from './FiltroSelect';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
@@ -431,21 +432,6 @@ const Estoque = () => {
         menu: (provided) => ({ ...provided, zIndex: 1050 })
     };
 
-    const filtroStyles = {
-        control: (provided, state) => ({
-            ...provided,
-            height: '38px',
-            minHeight: '38px',
-            borderColor: state.isFocused ? '#86b7fe' : '#ced4da',
-            boxShadow: state.isFocused ? '0 0 0 0.25rem rgba(0, 102, 179, 0.15)' : 'none',
-            '&:hover': { borderColor: '#86b7fe' }
-        }),
-        valueContainer: (provided) => ({ ...provided, height: '38px', padding: '0 8px' }),
-        input: (provided) => ({ ...provided, margin: 0 }),
-        placeholder: (provided) => ({ ...provided, margin: 0 }),
-        multiValue: (provided) => ({ ...provided, margin: '2px 4px' }),
-        menuPortal: (provided) => ({ ...provided, zIndex: 9999 })
-    };
 
     return (
         <div className="estoque-container">
@@ -462,8 +448,8 @@ const Estoque = () => {
                 </Button>
             </div>
 
-            <div className="filtros-container">
-                <Row className="filtro-row g-2 align-items-center">
+            <div className="vac-filtros">
+                <Row className="vac-filtro-row g-2 align-items-center">
                     <Col md={5}>
                         <div className="input-group">
                             <span className="input-group-text">
@@ -480,7 +466,7 @@ const Estoque = () => {
                     </Col>
 
                     <Col md={5}>
-                        <Select
+                        <FiltroSelect
                             options={vacinaOptions}
                             value={filtrosVacinasSelecionados}
                             onChange={handleFiltroVacinaChange}
@@ -490,17 +476,16 @@ const Estoque = () => {
                             closeMenuOnSelect={false}
                             hideSelectedOptions={false}
                             isSearchable
-                            styles={filtroStyles}
-                            classNamePrefix="react-select"
+
                             noOptionsMessage={() => 'Nenhuma vacina encontrada'}
                             menuPortalTarget={document.body}
                         />
                     </Col>
 
-                    <Col md={2} className="filtro-botao-col">
+                    <Col md={2} className="vac-filtro-botao-col">
                         <button
                             type="button"
-                            className="filtro-limpar-btn"
+                            className="vac-filtro-limpar"
                             onClick={limparFiltros}
                             title="Limpar todos os filtros"
                         >
@@ -511,24 +496,24 @@ const Estoque = () => {
                 </Row>
 
                 {temFiltrosAtivos && (
-                    <div className="filtros-badges mt-3">
-                        <small className="text-muted me-1">Filtros ativos:</small>
+                    <div className="vac-filtros-ativos mt-3">
+                        <small className="vac-filtros-legenda">Filtros ativos:</small>
 
                         {termoBuscaDebounced.trim() !== '' && (
-                            <span className="badge-filtro badge-busca">
-                                <span className="badge-tipo">Busca:</span>
-                                <span className="badge-valor">"{termoBuscaDebounced}"</span>
-                                <button type="button" className="badge-remover" onClick={removerFiltroBusca} title="Remover busca">
+                            <span className="vac-badge vac-badge-busca">
+                                <span className="vac-badge-tipo">Busca:</span>
+                                <span className="vac-badge-valor">"{termoBuscaDebounced}"</span>
+                                <button type="button" className="vac-badge-remover" onClick={removerFiltroBusca} title="Remover busca">
                                     <FiX size={12} />
                                 </button>
                             </span>
                         )}
 
                         {filtrosVacinasSelecionados.map((filtro) => (
-                            <span key={`${filtro.type}-${filtro.value}`} className="badge-filtro badge-vacina">
-                                <span className="badge-tipo">Vacina:</span>
-                                <span className="badge-valor">{filtro.label}</span>
-                                <button type="button" className="badge-remover" onClick={() => removerFiltroVacina(filtro)} title="Remover filtro">
+                            <span key={`${filtro.type}-${filtro.value}`} className="vac-badge vac-badge-vacina">
+                                <span className="vac-badge-tipo">Vacina:</span>
+                                <span className="vac-badge-valor">{filtro.label}</span>
+                                <button type="button" className="vac-badge-remover" onClick={() => removerFiltroVacina(filtro)} title="Remover filtro">
                                     <FiX size={12} />
                                 </button>
                             </span>

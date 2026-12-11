@@ -21,6 +21,18 @@ const Notificacoes = () => {
   const navigate = useNavigate();
   const token = localStorage.getItem('auth_token');
 
+  // ✅ NOVO: remove linhas repetidas pela MESMA mensagem (eco de banco/fallback).
+  // Mantém a primeira ocorrência (a mais recente, já que a API ordena por desc).
+  const deduplicar = (lista) => {
+    const vistos = new Set();
+    return lista.filter((item) => {
+      const chave = item.mensagem || `${item.tipo}|${item.recurso_id ?? item.id}`;
+      if (vistos.has(chave)) return false;
+      vistos.add(chave);
+      return true;
+    });
+  };
+
   const buscarNotificacoes = useCallback(async () => {
     try {
       setLoading(true);
@@ -44,6 +56,9 @@ const Notificacoes = () => {
           ignorada: isNotificacaoIgnorada(item.mensagem),
         };
       });
+
+      // ✅ NOVO: aplica a dedupe sobre o resultado, seja de qual fonte vier
+      dados = deduplicar(dados);
       
       setNotificacoes(dados);
     } catch (error) {
@@ -65,7 +80,7 @@ const Notificacoes = () => {
     const params = new URLSearchParams();
     const mensagem = modal.notif?.mensagem || '';
 
-    const matchLote = mensagem.match(/Lote\s+([A-Za-z0-9\-\/]+)/i);
+    const matchLote = mensagem.match(/Lote\s+([A-Za-z0-9\-/]+)/i);
 
     if (matchLote && matchLote[1]) {
       const numeroLote = matchLote[1].trim();

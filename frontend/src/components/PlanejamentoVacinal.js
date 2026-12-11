@@ -92,7 +92,13 @@ const PlanejamentoVacinal = () => {
                 headers,
                 params: { paciente_id: pacienteId }
             });
-            setAplicacoes(appsRes.data || []);
+
+            // O backend pode filtrar pelo paciente_id enviado; mantenha esta
+            // conferência no frontend para não misturar históricos.
+            const todas = appsRes.data || [];
+            setAplicacoes(todas.filter(a =>
+                String(a.paciente_id ?? a.paciente?.id) === String(pacienteId)
+            ));
 
             const planRes = await axios.get(`http://127.0.0.1:8080/api/planejamento-vacinal/${pacienteId}`, { headers });
             setRecomendacoes(planRes.data || []);
@@ -114,7 +120,7 @@ const PlanejamentoVacinal = () => {
         setErro('');
         setModoEdicao(false);
         setAplicacaoEditando(null);
-        
+
         const agora = new Date();
         setNovaAplicacao({
             id_profissional: '',
@@ -348,8 +354,8 @@ const PlanejamentoVacinal = () => {
                                                             <td>{aplicacao.estoque?.vacina?.nome || 'N/A'}</td>
                                                             <td>{aplicacao.estoque?.lote || 'N/A'}</td>
                                                             <td>
-                                                                {aplicacao.data_aplicacao 
-                                                                    ? new Date(aplicacao.data_aplicacao).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) 
+                                                                {aplicacao.data_aplicacao
+                                                                    ? new Date(aplicacao.data_aplicacao).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
                                                                     : 'N/A'}
                                                             </td>
                                                             <td>{aplicacao.hora_aplicacao ? aplicacao.hora_aplicacao.slice(0, 5) : 'N/A'}</td>
@@ -393,10 +399,10 @@ const PlanejamentoVacinal = () => {
 
             {/* ===== MODAL DE REGISTRO/EDIÇÃO ===== */}
             {/* ✅ CORREÇÃO: Adicionado className="planejamento-modal-theme" para aplicar o CSS azul */}
-            <Modal 
-                show={showModal} 
-                onHide={fecharModalAplicacao} 
-                centered 
+            <Modal
+                show={showModal}
+                onHide={fecharModalAplicacao}
+                centered
                 size="lg"
                 className="planejamento-modal-theme"
             >

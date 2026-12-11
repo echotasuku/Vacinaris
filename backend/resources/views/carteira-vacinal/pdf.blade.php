@@ -15,7 +15,7 @@
 </head>
 <body>
 
-    <h2>📋 CARTEIRA VACINAL</h2>
+    <h2> CARTEIRA VACINAL</h2>
 
     <div class="dados">
         <p><strong>Paciente:</strong> {{ $paciente->nome }}</p>
@@ -34,7 +34,6 @@
             <thead>
                 <tr>
                     <th>Vacina</th>
-                    {{-- ❌ LOTE REMOVIDO --}}
                     <th>Data</th>
                     <th>Hora</th>
                     <th>Profissional</th>
@@ -45,7 +44,6 @@
                 @foreach ($aplicacoes as $app)
                     <tr>
                         <td>{{ $app->estoque?->vacina?->nome ?? 'Não informado' }}</td>
-                        {{-- ❌ SEM LOTE --}}
                         <td>{{ $app->data_aplicacao ? date('d/m/Y', strtotime($app->data_aplicacao)) : '-' }}</td>
                         <td>{{ $app->hora_aplicacao ? substr($app->hora_aplicacao, 0, 5) : '-' }}</td>
                         <td>{{ $app->profissional?->nome ?? 'Não informado' }}</td>

@@ -12,69 +12,86 @@ class PlanejamentoVacinalController extends Controller
 {
     public function gerarRecomendacoes($pacienteId)
     {
-        // 1. Busca o paciente para pegar a data de nascimento
         $paciente = Paciente::findOrFail($pacienteId);
         $dataNascimento = Carbon::parse($paciente->data_nascimento);
 
-        // 2. Busca todos os esquemas vacinais ordenados por idade
         $esquemas = EsquemaVacinal::with('vacina')
             ->orderBy('vacina_id')
-            ->orderBy('idade_recomendada_meses')
+            ->orderBy('numero_dose')
             ->get();
 
-        // 3. Busca todas as aplicações já feitas por este paciente
         $aplicacoes = Aplicacao::with('estoque.vacina')
             ->where('paciente_id', $pacienteId)
-            ->get();
+            ->get()
+            ->filter(fn($app) => $app->estoque !== null);
+
+        $dosesTomadasPorVacina = $aplicacoes
+            ->groupBy(fn($app) => $app->estoque->vacina_id)
+            ->map->count();
+
+        $ultimaAplicacaoPorVacina = $aplicacoes
+            ->groupBy(fn($app) => $app->estoque->vacina_id)
+            ->map(fn($grupo) => $grupo->sortByDesc('data_aplicacao')->first());
 
         $planejamento = [];
+        $hoje = Carbon::today();
 
         foreach ($esquemas as $esquema) {
-            // Calcula a data base: Data de Nascimento + Idade Recomendada (em meses)
-            $dataPrevista = $dataNascimento->copy()->addMonths($esquema->idade_recomendada_meses);
+            $vacinaId   = $esquema->vacina_id;
+            $doseNumero = (int) $esquema->numero_dose;
 
-            // Verifica se o paciente JÁ tomou alguma dose desta vacina
-            $aplicacoesDestaVacina = $aplicacoes->filter(function($app) use ($esquema) {
-                return $app->estoque->vacina_id == $esquema->vacina_id;
-            });
+            $jaCumprida = isset($dosesTomadasPorVacina[$vacinaId])
+                && $doseNumero <= $dosesTomadasPorVacina[$vacinaId];
 
-            // Se já tomou E o esquema tem um intervalo mínimo definido, 
-            // a próxima data é baseada na ÚLTIMA aplicação + intervalo em dias
-            if ($aplicacoesDestaVacina->isNotEmpty() && $esquema->intervalo_minimo) {
-                $ultimaAplicacao = $aplicacoesDestaVacina->sortByDesc('data_aplicacao')->first();
-                $dataPrevista = Carbon::parse($ultimaAplicacao->data_aplicacao)->addDays($esquema->intervalo_minimo);
+            if ($jaCumprida) {
+                continue;
             }
 
-            // Define o status
-            $hoje = Carbon::today();
-            $status = 'Pendente';
-            if ($dataPrevista->isPast()) {
-                $status = 'Atrasada';
+            if ($esquema->intervalo_minimo && isset($ultimaAplicacaoPorVacina[$vacinaId])) {
+                $dataPrevista = Carbon::parse($ultimaAplicacaoPorVacina[$vacinaId]->data_aplicacao)
+                    ->addDays($esquema->intervalo_minimo);
+            } else {
+                $dataPrevista = $dataNascimento->copy()->addMonths($esquema->idade_recomendada_meses);
             }
+
+            $status = $dataPrevista->isPast() ? 'Atrasada' : 'Pendente';
+
+            // ✅ CORREÇÃO (obs 2b): a coluna "Idade Recomendada" exibe a idade do
+            // paciente NA DATA PREVISTA (data_prevista - nascimento), e não a
+            // idade teórica do esquema. Em reforços, a data é recalculada a partir
+            // da última aplicação + intervalo, então a idade teórica (ex.: 18 anos)
+            // não conversava com a data mostrada (ex.: 31/08/2026) e a linha
+            // parecia contraditória. Derivando da data, as duas colunas sempre
+            // contam a mesma história.
+            $idadeIntervalo   = $dataNascimento->diff($dataPrevista);
+            $idadeMesesNaData = ($idadeIntervalo->y * 12) + $idadeIntervalo->m;
 
             $planejamento[] = [
-                'vacina_nome' => $esquema->vacina->nome,
-                'dose' => $esquema->numero_dose . 'ª Dose',
+                'vacina_nome'       => $esquema->vacina->nome,
+                'dose'              => $esquema->numero_dose . 'ª Dose',
                 'data_prevista_raw' => $dataPrevista->format('Y-m-d'),
-                'data_prevista' => $dataPrevista->format('d/m/Y'), // Data formatada para o front
-                'idade_recomendada' => $this->formatarIdade($esquema->idade_recomendada_meses),
-                'status' => $status
+                'data_prevista'     => $dataPrevista->format('d/m/Y'),
+                'idade_recomendada' => $this->formatarIdade($idadeMesesNaData),
+                'status'            => $status
             ];
         }
 
         return response()->json($planejamento);
     }
 
-    // Função auxiliar para transformar meses em texto bonito (ex: "1 ano e 2 meses")
     private function formatarIdade($meses)
     {
+        // ✅ CORREÇÃO (obs 2a): plural correto de "mês"/"ano" (antes saía "1 meses").
         if ($meses == 0) return 'Ao nascer';
-        if ($meses < 12) return $meses . ' meses';
-        
-        $anos = floor($meses / 12);
+        if ($meses < 12) return $meses . ($meses == 1 ? ' mês' : ' meses');
+
+        $anos  = intdiv($meses, 12);
         $resto = $meses % 12;
-        
-        if ($resto == 0) return $anos . ' ano' . ($anos > 1 ? 's' : '');
-        return $anos . ' ano' . ($anos > 1 ? 's' : '') . ' e ' . $resto . ' meses';
+
+        $txtAnos = $anos . ($anos == 1 ? ' ano' : ' anos');
+        if ($resto == 0) return $txtAnos;
+
+        $txtResto = $resto . ($resto == 1 ? ' mês' : ' meses');
+        return $txtAnos . ' e ' . $txtResto;
     }
 }

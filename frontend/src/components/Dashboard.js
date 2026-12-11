@@ -364,8 +364,15 @@ const Dashboard = () => {
       return '-';
     }
 
+    // ✅ CORREÇÃO (fuso): trava a leitura no fuso em que a data foi
+    // gravada (UTC). Sem isso, o JS lê "2026-08-01" como meia-noite UTC
+    // e o toLocaleDateString converte pra hora local (UTC-3), fazendo a
+    // data VOLTAR UM DIA (01/08 virava 31/07). É o mesmo { timeZone: 'UTC' }
+    // que a CarteiraVacinal já usa — por isso a carteira mostrava 01/08
+    // certinho e o dashboard não.
     return dataFormatada.toLocaleDateString(
-      'pt-BR'
+      'pt-BR',
+      { timeZone: 'UTC' }
     );
   };
 

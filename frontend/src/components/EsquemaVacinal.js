@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { Button, Modal, Form, Row, Col, Table, Badge } from 'react-bootstrap';
+import { Button, Modal, Form, Row, Col, Table, } from 'react-bootstrap';
 import { FiEdit2, FiTrash2, FiSearch, FiX, FiFilter } from 'react-icons/fi';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './EsquemaVacinal.css';
@@ -72,7 +72,6 @@ const EsquemaVacinal = () => {
     const aplicarFiltros = useCallback(() => {
         let filtrados = [...esquemas];
 
-        // Filtro por busca (nome da vacina)
         if (termoBusca.trim() !== '') {
             const termo = termoBusca.toLowerCase().trim();
             filtrados = filtrados.filter(esquema => {
@@ -82,12 +81,10 @@ const EsquemaVacinal = () => {
             });
         }
 
-        // Filtro por vacina específica
         if (filtroVacina) {
             filtrados = filtrados.filter(esquema => esquema.vacina_id === parseInt(filtroVacina));
         }
 
-        // Filtro por dose
         if (filtroDose) {
             filtrados = filtrados.filter(esquema => esquema.numero_dose === parseInt(filtroDose));
         }
@@ -240,13 +237,16 @@ const EsquemaVacinal = () => {
         }
     };
 
+    // ✅ CORREÇÃO 1: pluraliza "1 ano / 1 mês" (antes saía "1 anos e 1 meses")
     const formatarIdade = (meses) => {
         if (meses === 0) return 'Ao nascer';
-        if (meses < 12) return `${meses} meses`;
+        if (meses < 12) return `${meses} ${meses === 1 ? 'mês' : 'meses'}`;
         const anos = Math.floor(meses / 12);
         const resto = meses % 12;
-        if (resto === 0) return `${anos} anos`;
-        return `${anos} anos e ${resto} meses`;
+        const txtAnos = `${anos} ${anos === 1 ? 'ano' : 'anos'}`;
+        if (resto === 0) return txtAnos;
+        const txtResto = `${resto} ${resto === 1 ? 'mês' : 'meses'}`;
+        return `${txtAnos} e ${txtResto}`;
     };
 
     // ===== BADGES DE FILTROS ATIVOS =====
@@ -271,9 +271,8 @@ const EsquemaVacinal = () => {
             </div>
 
             {/* ===== BUSCA E FILTROS ===== */}
-            <div className="filtros-esquemas">
+            <div className="vac-filtros vac-filtros-esquemas">
                 <div className="filtros-row">
-                    {/* Campo de Busca */}
                     <div className="filtro-busca">
                         <FiSearch className="filtro-icon" />
                         <input
@@ -295,7 +294,6 @@ const EsquemaVacinal = () => {
                         )}
                     </div>
 
-                    {/* Filtro por Vacina */}
                     <div className="filtro-select">
                         <FiFilter className="filtro-icon" />
                         <select
@@ -312,7 +310,6 @@ const EsquemaVacinal = () => {
                         </select>
                     </div>
 
-                    {/* Filtro por Dose */}
                     <div className="filtro-select">
                         <FiFilter className="filtro-icon" />
                         <select
@@ -330,7 +327,6 @@ const EsquemaVacinal = () => {
                         </select>
                     </div>
 
-                    {/* Botão Limpar Filtros */}
                     {temFiltrosAtivos && (
                         <button
                             type="button"
@@ -343,30 +339,30 @@ const EsquemaVacinal = () => {
                     )}
                 </div>
 
-                {/* Badges de Filtros Ativos */}
                 {temFiltrosAtivos && (
-                    <div className="filtros-badges">
+                    <div className="vac-filtros-ativos">
+                        <span className="vac-filtros-legenda">Filtros ativos:</span>
                         {termoBusca && (
-                            <span className="badge-filtro badge-busca">
+                            <span className="vac-badge vac-badge-busca">
                                 <FiSearch size={12} />
-                                <span>Busca: {termoBusca}</span>
-                                <button type="button" onClick={() => setTermoBusca('')}>
+                                <span className="vac-badge-tipo">Busca:</span><span className="vac-badge-valor">{termoBusca}</span>
+                                <button type="button" className="vac-badge-remover" title="Remover busca" onClick={() => setTermoBusca('')}>
                                     <FiX size={12} />
                                 </button>
                             </span>
                         )}
                         {filtroVacina && (
-                            <span className="badge-filtro badge-vacina">
-                                <span>Vacina: {getNomeVacinaFiltro()}</span>
-                                <button type="button" onClick={() => setFiltroVacina('')}>
+                            <span className="vac-badge vac-badge-vacina">
+                                <span className="vac-badge-tipo">Vacina:</span><span className="vac-badge-valor">{getNomeVacinaFiltro()}</span>
+                                <button type="button" className="vac-badge-remover" title="Remover filtro de vacina" onClick={() => setFiltroVacina('')}>
                                     <FiX size={12} />
                                 </button>
                             </span>
                         )}
                         {filtroDose && (
-                            <span className="badge-filtro badge-dose">
-                                <span>{filtroDose}ª Dose</span>
-                                <button type="button" onClick={() => setFiltroDose('')}>
+                            <span className="vac-badge vac-badge-dose">
+                                <span className="vac-badge-tipo">Dose:</span><span className="vac-badge-valor">{filtroDose}ª dose</span>
+                                <button type="button" className="vac-badge-remover" title="Remover filtro de dose" onClick={() => setFiltroDose('')}>
                                     <FiX size={12} />
                                 </button>
                             </span>
@@ -374,7 +370,6 @@ const EsquemaVacinal = () => {
                     </div>
                 )}
 
-                {/* Contador de resultados */}
                 <div className="filtros-contador">
                     <small className="text-muted">
                         {esquemasFiltrados.length} esquema(s) encontrado(s)
@@ -578,10 +573,13 @@ const EsquemaVacinal = () => {
                                 {new Set(esquemas.map(e => e.vacina_id)).size}
                             </span>
                         </div>
+                        {/* ✅ CORREÇÃO 2: era reduce somando numero_dose (1+2+1=4, errado).
+                            Agora conta as DOSES DE REFORÇO (linha com numero_dose > 1),
+                            que é uma métrica distinta e útil — evita repetir o "3" do 1º card. */}
                         <div className="resumo-item">
-                            <span className="resumo-label">Doses Totais:</span>
+                            <span className="resumo-label">Doses de Reforço:</span>
                             <span className="resumo-valor">
-                                {esquemas.reduce((acc, e) => acc + (e.numero_dose || 0), 0)}
+                                {esquemas.filter(e => (e.numero_dose || 0) > 1).length}
                             </span>
                         </div>
                     </div>

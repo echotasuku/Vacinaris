@@ -87,7 +87,8 @@
 
 .filtro-botao-col {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    /* ✅ AJUSTE: era flex-start -> centraliza o botão na linha */
 }
 
 /* Alturas alinhadas (42px) */
@@ -139,9 +140,11 @@
 
 /* ==========================================
    BOTÃO LIMPAR FILTROS
+   (ja ajustado por voce: width:auto + flex-shrink:0)
 ========================================== */
 .filtro-limpar-btn {
-    width: 100%;
+    width: auto;
+    flex-shrink: 0;
     height: 42px;
     display: inline-flex;
     align-items: center;
@@ -570,4 +573,112 @@
         width: 100%;
         justify-content: center;
     }
+}
+
+/* =============================================================
+   SELECTS DO FORMULÁRIO DE RECOMENDAÇÕES
+   Prefixo próprio: não herda as alturas/overflow das listagens.
+   ============================================================= */
+.recomendacaovacina-modal-theme .recomendacao-modal-select__control {
+    min-height: 38px;
+    background: #fff;
+}
+.recomendacaovacina-modal-theme .recomendacao-modal-select__value-container {
+    min-height: 36px;
+    overflow: visible;
+}
+.recomendacaovacina-modal-theme .recomendacao-modal-select__placeholder {
+    color: #6c757d;
+    font-size: .875rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.recomendacaovacina-modal-theme .recomendacao-modal-select__single-value,
+.recomendacaovacina-modal-theme .recomendacao-modal-select__input-container {
+    color: #212529;
+    font-size: .9rem;
+    line-height: 1.4;
+}
+.recomendacaovacina-modal-theme .recomendacao-modal-select__menu {
+    z-index: 1060;
+    background-color: #fff;
+}
+.recomendacaovacina-modal-theme .recomendacao-modal-select__option--is-selected {
+    background-color: #0d6efd;
+    color: #fff;
+}
+
+/* =============================================================
+   AJUSTE PONTUAL - MODAL DE RECOMENDAÇÕES (27/11/2026)
+   Apenas o formulário: não altera React Select dos filtros nem outros modais.
+   ============================================================= */
+
+/* Evita "listras" brancas nos cantos: o fundo azul fica recortado
+   pelo mesmo raio de borda do contêiner do modal. */
+.recomendacaovacina-modal-theme .modal-content {
+    border-radius: 12px !important;
+    border: 0 !important;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+.recomendacaovacina-modal-theme .modal-header {
+    border-radius: 0 !important;
+    background-color: #0d6efd !important;
+}
+
+/* O select de Paciente tinha a altura expandida porque o texto da opção
+   e a seta estavam quebrando de linha em um espaço pequeno. */
+.recomendacaovacina-modal-theme .recomendacao-modal-select__control {
+    box-sizing: border-box;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+}
+
+.recomendacaovacina-modal-theme .recomendacao-modal-select__value-container {
+    box-sizing: border-box;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    padding: 0 7px !important;
+}
+
+.recomendacaovacina-modal-theme .recomendacao-modal-select__placeholder,
+.recomendacaovacina-modal-theme .recomendacao-modal-select__single-value {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.recomendacaovacina-modal-theme .recomendacao-modal-select__input-container {
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-wrap: nowrap !important;
+}
+
+.recomendacaovacina-modal-theme .recomendacao-modal-select__indicators {
+    height: 36px;
+    min-height: 36px;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.recomendacaovacina-modal-theme .recomendacao-modal-select__indicator {
+    padding: 4px !important;
+}
+
+.recomendacaovacina-modal-theme .recomendacao-modal-select__indicator-separator {
+    margin-top: 7px;
+    margin-bottom: 7px;
 }

@@ -492,7 +492,7 @@
     }
 }
 
-.modal-content {
+.modal-overlay > .modal-content {
     background: white;
     border-radius: 20px;
     max-width: 500px;
@@ -507,21 +507,21 @@
 }
 
 /* Scrollbar personalizada para o modal */
-.modal-content::-webkit-scrollbar {
+.modal-overlay > .modal-content::-webkit-scrollbar {
     width: 8px;
 }
 
-.modal-content::-webkit-scrollbar-track {
+.modal-overlay > .modal-content::-webkit-scrollbar-track {
     background: #f1f5f9;
     border-radius: 4px;
 }
 
-.modal-content::-webkit-scrollbar-thumb {
+.modal-overlay > .modal-content::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 4px;
 }
 
-.modal-content::-webkit-scrollbar-thumb:hover {
+.modal-overlay > .modal-content::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
 
@@ -562,7 +562,7 @@
     transform: rotate(90deg);
 }
 
-.modal-header {
+.modal-overlay .modal-header {
     padding: 2.5rem 2rem 1.5rem;
     text-align: center;
     color: white;
@@ -571,15 +571,15 @@
 }
 
 /* ✅ TODOS OS HEADERS DO MODAL EM AZUL MARINHO */
-.modal-header.danger {
+.modal-overlay .modal-header.danger {
     background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
 }
 
-.modal-header.warning {
+.modal-overlay .modal-header.warning {
     background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
 }
 
-.modal-header.info {
+.modal-overlay .modal-header.info {
     background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
 }
 
@@ -596,13 +596,13 @@
     backdrop-filter: blur(10px);
 }
 
-.modal-header h2 {
+.modal-overlay .modal-header h2 {
     margin: 0;
     font-size: 1.75rem;
     font-weight: 700;
 }
 
-.modal-body {
+.modal-overlay .modal-body {
     padding: 2rem;
     flex: 1;
     overflow-y: auto;
@@ -667,7 +667,7 @@
     color: #64748b;
 }
 
-.modal-footer {
+.modal-overlay .modal-footer {
     padding: 1.5rem 2rem;
     background: #f8fafc;
     display: flex;
@@ -763,13 +763,13 @@
         align-items: flex-end;
     }
 
-    .modal-content {
+    .modal-overlay > .modal-content {
         max-height: 85vh;
         border-radius: 20px 20px 0 0;
         margin-bottom: 0;
     }
 
-    .modal-footer {
+    .modal-overlay .modal-footer {
         flex-direction: column;
         padding: 1rem 1.5rem;
     }
@@ -802,11 +802,11 @@
         font-size: 0.9rem;
     }
 
-    .modal-header {
+    .modal-overlay .modal-header {
         padding: 2rem 1.5rem 1rem;
     }
 
-    .modal-body {
+    .modal-overlay .modal-body {
         padding: 1.5rem;
     }
 
@@ -816,7 +816,7 @@
         font-size: 2rem;
     }
 
-    .modal-header h2 {
+    .modal-overlay .modal-header h2 {
         font-size: 1.5rem;
     }
 }
