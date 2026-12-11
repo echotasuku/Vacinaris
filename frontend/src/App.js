@@ -17,9 +17,14 @@ import RecomendacaoVacina from './components/RecomendacaoVacina';
 import EsquemaVacinal from './components/EsquemaVacinal';
 import Relatorios from './components/Relatorios';
 import CalendarioVacinal from './components/CalendarioVacinal';
-
+import PlanejamentoVacinal from './components/PlanejamentoVacinal';
+import CarteiraVacinal from './components/CarteiraVacinal';
+import Perfil from './components/Perfil';
+import Dashboard from './components/Dashboard';
+import './components/Dashboard.css';
 import GoogleLoginComponent from './components/GoogleLoginComponent';
 import './App.css';
+import './components/FiltrosVacinaris.css';
 
 const App = () => {
   const [authenticated, setAuthenticated] = useState(false);
@@ -27,76 +32,182 @@ const App = () => {
 
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
-    if (token) {
+    const role = localStorage.getItem('user_role');
+    if (token && role) {
       setAuthenticated(true);
-      const role = localStorage.getItem('user_role');
       setUserRole(role);
     }
   }, []);
 
   const handleLoginSuccess = (response) => {
     const credential = response.credential;
-    if (credential) {
-      axios.post('http://127.0.0.1:8080/api/auth/google/callback', { credential })
-        .then((res) => {
-          const { access_token, role } = res.data;
-          localStorage.setItem('auth_token', access_token);
-          localStorage.setItem('user_role', role);
-          setAuthenticated(true);
-          setUserRole(role);
-        })
-        .catch((error) => {
-          console.error('Erro ao autenticar com o backend:', error);
-        });
+    if (!credential) {
+      return;
     }
+    axios.post(
+      'http://127.0.0.1:8080/api/auth/google/callback',
+      { credential }
+    )
+    .then((res) => {
+      const { access_token, role } = res.data;
+      localStorage.setItem('auth_token', access_token);
+      localStorage.setItem('user_role', role);
+      setAuthenticated(true);
+      setUserRole(role);
+    })
+    .catch((error) => {
+      console.error(
+        'Erro ao autenticar com o backend:',
+        error
+      );
+    });
   };
 
   const handleLoginFailure = (error) => {
-    console.error('Erro ao fazer login:', error);
+    console.error(
+      'Erro ao fazer login:',
+      error
+    );
   };
 
   const handleLogout = () => {
-    // Remover o token e papel de usuário do localStorage
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_role');
     setAuthenticated(false);
     setUserRole(null);
   };
 
+  const isAdmin = userRole === 'admin';
+  const isProfessional = userRole === 'profissional';
+  const isUser = userRole === 'user';
+  const canAccessProfessional = isAdmin || isProfessional;
+
   return (
-    <GoogleOAuthProvider clientId="890074811594-v5qqurukhhacp1mjr40vkkm3gsnathsh.apps.googleusercontent.com">
+    <GoogleOAuthProvider
+      clientId="890074811594-v5qqurukhhacp1mjr40vkkm3gsnathsh.apps.googleusercontent.com"
+    >
       <Router>
         <div className="App">
           {authenticated ? (
             <>
-              
-              <Sidebar onLogout={handleLogout} userRole={userRole} />
+              <Sidebar
+                onLogout={handleLogout}
+                userRole={userRole}
+              />
               <div className="content">
                 <Routes>
-                  <Route path="/" element={<Navigate to="/home" />} />
-                  <Route path="/home" element={<Home />} />
+                  {/* ==================================================
+                      HOME
+                  ================================================== */}
+                  <Route
+                    path="/"
+                    element={<Navigate to="/home" />}
+                  />
+                  <Route
+                    path="/home"
+                    element={<Home userRole={userRole} />}
+                  />
+                  <Route
+                    path="/perfil"
+                    element={<Perfil />}
+                  />
 
-                  {/* Rotas acessíveis para todos os usuários */}
-                  <Route path="/agendamento-vacina" element={<AgendamentoVacina />} />
-                  <Route path="/recomendacao-vacina" element={<RecomendacaoVacina />} />
-                  <Route path="/esquemas-vacinais" element={<EsquemaVacinal />} />
-                  <Route path="/relatorios" element={<Relatorios />} />
-                  <Route path="/calendario-vacinal" element={<CalendarioVacinal />} />
-                  
-
-                  {/* Rotas acessíveis para administradores */}
-                  {userRole === 'admin' && (
+                  {/* ==================================================
+                      USUÁRIO COMUM
+                      PROFISSIONAL E ADMIN TAMBÉM PODEM
+                  ================================================== */}
+                  {(isUser || canAccessProfessional) && (
                     <>
-                      <Route path="/Tipo Vacina" element={<TipoVacina />} />
-                      <Route path="/fornecedores" element={<Fornecedores />} />
-                      <Route path="/aplicacoes" element={<Aplicacoes />} />
-                      <Route path="/profissionais" element={<Profissionais />} />
-                      <Route path="/vacinas" element={<Vacinas />} />
-                      <Route path="/estoque" element={<Estoque />} />
-                      <Route path="/notificacoes" element={<Notificacoes />} />
-                        <Route path="/pacientes" element={<Pacientes />} />
+                      <Route
+                        path="/recomendacao-vacina"
+                        element={<RecomendacaoVacina />}
+                      />
+                      <Route
+                        path="/carteira-vacinal/:pacienteId"
+                        element={<CarteiraVacinal />}
+                      />
                     </>
                   )}
+
+                  {/* ==================================================
+                      PROFISSIONAL + ADMIN
+                  ================================================== */}
+                  {canAccessProfessional && (
+                    <>
+                      <Route
+                        path="/agendamento-vacina"
+                        element={<AgendamentoVacina />}
+                      />
+                      <Route
+                        path="/aplicacoes"
+                        element={<Aplicacoes />}
+                      />
+                      <Route
+                        path="/pacientes"
+                        element={<Pacientes />}
+                      />
+                      <Route
+                        path="/esquemas-vacinais"
+                        element={<EsquemaVacinal />}
+                      />
+                      <Route
+                        path="/calendario-vacinal"
+                        element={<CalendarioVacinal />}
+                      />
+                      <Route
+                        path="/planejamento-vacinal"
+                        element={<PlanejamentoVacinal />}
+                      />
+                      <Route
+                        path="/relatorios"
+                        element={<Relatorios />}
+                      />
+                    </>
+                  )}
+
+                  {/* ==================================================
+                      ADMINISTRADOR
+                  ================================================== */}
+                  {isAdmin && (
+                    <>
+                      <Route
+                        path="/Tipo Vacina"
+                        element={<TipoVacina />}
+                      />
+                      <Route
+                        path="/fornecedores"
+                        element={<Fornecedores />}
+                      />
+                      <Route
+                        path="/profissionais"
+                        element={<Profissionais />}
+                      />
+                      <Route
+                        path="/vacinas"
+                        element={<Vacinas />}
+                      />
+                      <Route
+                        path="/estoque"
+                        element={<Estoque />}
+                      />
+                      <Route
+                        path="/notificacoes"
+                        element={<Notificacoes />}
+                      />
+                      <Route
+                        path="/dashboard"
+                        element={<Dashboard />}
+                      />
+                    </>
+                  )}
+
+                  {/* ==================================================
+                      ROTA PARA CAMINHOS NÃO PERMITIDOS
+                  ================================================== */}
+                  <Route
+                    path="*"
+                    element={<Navigate to="/home" replace />}
+                  />
                 </Routes>
               </div>
             </>

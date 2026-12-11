@@ -1,0 +1,205 @@
+/* Estilos compartilhados apenas pelas barras de filtros do Vacinaris.
+   Prefixo vac- evita colisões com Bootstrap e CSS antigo de outras telas. */
+.vac-filtros {
+    --vac-filtro-azul: #0d6efd;
+    --vac-filtro-altura: 42px;
+    display: block;
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+    min-width: 0;
+}
+
+.vac-filtros .vac-filtro-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start !important; /* sobrescreve align-items-center do Bootstrap apenas nesta barra */
+    gap: 10px;
+    margin: 0;
+}
+.vac-filtros .vac-filtro-row > * {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    max-width: 100%;
+    width: auto;
+    flex: 1 1 230px;
+}
+.vac-filtros .vac-filtro-row > :first-child { flex: 1.25 1 250px; }
+.vac-filtros .vac-filtro-row > :last-child {
+    flex: 0 0 auto;
+    max-width: 100%;
+    width: auto;
+}
+.vac-filtros .input-group {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    height: var(--vac-filtro-altura);
+    min-width: 0;
+    align-items: stretch;
+}
+.vac-filtros .input-group-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: var(--vac-filtro-altura);
+    min-height: var(--vac-filtro-altura);
+    max-height: var(--vac-filtro-altura);
+    padding: 0 12px;
+    color: #6c757d;
+    background: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+}
+.vac-filtros .input-busca {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0;
+    height: var(--vac-filtro-altura);
+    min-height: var(--vac-filtro-altura);
+    max-height: var(--vac-filtro-altura);
+    padding: 0 12px;
+    font-size: .875rem;
+    line-height: 1.4;
+    color: #212529;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+}
+.vac-filtros .input-busca:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, .15);
+    outline: none;
+}
+.vac-filtros .vac-filtro-limpar {
+    min-height: var(--vac-filtro-altura);
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    background: #fff;
+    color: #495057;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.vac-filtros .vac-filtro-limpar:hover {
+    color: #0d6efd;
+    border-color: #86b7fe;
+    background: #f0f6ff;
+}
+.vac-filtros .vac-filtro-limpar:focus-visible,
+.vac-filtros .vac-badge-remover:focus-visible {
+    outline: 2px solid #084298;
+    outline-offset: 2px;
+}
+
+/* O select cresce conforme os chips. Nenhuma altura fixa ou overflow oculto. */
+.vac-filtros .vac-filtro-select { width: 100%; min-width: 0; }
+.vac-filtro-select .vac-select-icone,
+.vac-filtro-select .filtro-control-icon {
+    display: inline-flex;
+    align-items: center;
+    color: #0d6efd;
+    padding-left: 10px;
+    flex: 0 0 auto;
+}
+.vac-filtro-select .chip-conteudo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    min-width: 0;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: #0a53be;
+}
+.vac-filtro-select .chip-icone { flex-shrink: 0; }
+.vac-filtro-select .chip-texto {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    line-height: 1.4;
+    min-width: 0;
+}
+/* O menu do React Select é renderizado no body; o prefixo também o isola. */
+.vacinaris-filtro__option--is-selected .option-type-prefix { color: inherit; opacity: .9; }
+
+.vac-filtros .vac-filtros-ativos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e9ecef;
+    min-width: 0;
+}
+.vac-filtros .vac-filtros-legenda {
+    color: #6c757d;
+    font-size: .8125rem;
+    margin-right: 3px;
+}
+.vac-filtros .vac-badge {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 4px 7px 4px 10px;
+    background: var(--vac-filtro-azul);
+    color: #fff;
+    border: 1px solid var(--vac-filtro-azul);
+    border-radius: 20px;
+    font-size: .8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: none;
+}
+.vac-filtros .vac-badge-tipo { font-weight: 700; color: inherit; white-space: nowrap; background: transparent; flex-shrink: 0; }
+.vac-filtros .vac-badge-valor { color: inherit; min-width: 0; overflow-wrap: anywhere; white-space: normal; max-width: none; }
+.vac-filtros .vac-badge-icone { display: inline-flex; align-items: center; flex-shrink: 0; color: inherit; }
+.vac-filtros .vac-badge-remover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    background: transparent;
+    color: inherit;
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    cursor: pointer;
+}
+.vac-filtros .vac-badge-remover:hover { background: rgba(0, 0, 0, .16); }
+.vac-filtros .vac-badge-remover:focus-visible { outline-color: #fff; }
+
+/* Esquemas vacinais e calendário mantêm os selects nativos. */
+.vac-filtros-esquemas .filtros-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.vac-filtros-esquemas .filtro-busca,
+.vac-filtros-esquemas .filtro-select { min-width: 0; flex: 1 1 200px; }
+.vac-filtros-esquemas .filtro-input,
+.vac-filtros-esquemas .filtro-select-input { width: 100%; min-width: 0; height: var(--vac-filtro-altura); }
+.vac-filtros-esquemas .btn-limpar-filtros { min-height: var(--vac-filtro-altura); }
+.vac-calendario-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.vac-calendario-filtros .filtro-item { flex: 1 1 200px; min-width: 0; }
+.vac-calendario-filtros .vac-filtros-ativos { flex: 1 1 100%; }

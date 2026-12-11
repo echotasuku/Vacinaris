@@ -1,17 +1,5 @@
 const STORAGE_KEY = 'notificacoes_ignoradas';
 
-// Funcao para gerar hash unico
-const gerarHash = (mensagem) => {
-  let hash = 0;
-  for (let i = 0; i < mensagem.length; i++) {
-    const char = mensagem.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  // Adiciona timestamp para garantir unicidade
-  return Math.abs(hash).toString(36) + Date.now().toString(36);
-};
-
 export const getNotificacoesIgnoradas = () => {
   try {
     const ignoradas = localStorage.getItem(STORAGE_KEY);

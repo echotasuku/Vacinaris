@@ -1,24 +1,94 @@
+/* ==========================================
+   SIDEBAR BASE
+========================================== */
 .sidebar {
-    background-color: #343a40;
+    background-color: #1E3A8A;
     width: 200px;
     height: 100%;
     position: fixed;
     top: 0;
     left: 0;
     overflow-x: hidden;
-    padding-top: 20px;
+    padding-top: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
 }
 
+/* ==========================================
+   INFORMAÇÕES DO USUÁRIO LOGADO
+========================================== */
+.user-info-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.user-icon {
+    font-size: 30px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+}
+
+.user-greeting {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* ✅ NOME DO USUÁRIO - COMPLETO SEM PONTINHOS */
+.user-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff !important;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.user-role {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    line-height: 1.2;
+    margin-top: 2px;
+}
+
+/* ==========================================
+   ITENS DA SIDEBAR
+========================================== */
 .sidebar-item {
     text-decoration: none;
     color: white;
     display: block;
-    padding: 10px;
+    padding: 12px 15px;
     transition: background-color 0.3s;
+    cursor: pointer;
 }
 
 .sidebar-item:hover {
-    background-color: #495057;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-item.ativo {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-left: 3px solid #ffffff;
 }
 
 .sidebar-item-content {
@@ -27,23 +97,34 @@
 }
 
 .sidebar-icon {
-    margin-right: 10px;
+    margin-right: 12px;
     color: white;
+    font-size: 16px;
+    min-width: 20px;
 }
 
 .sidebar-text {
     flex: 1;
+    font-size: 15px;
 }
 
 .sidebar-item.logout {
     cursor: pointer;
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.sidebar-item.logout:hover {
+    background-color: rgba(220, 53, 69, 0.2);
+}
+
+/* ==========================================
+   NOTIFICAÇÕES
+========================================== */
 .bell-container {
     display: flex;
     justify-content: flex-end;
-    padding-right: 15px;
-    margin-bottom: 15px;
+    padding: 12px 15px;
     position: relative;
 }
 
@@ -51,20 +132,25 @@
     cursor: pointer;
     font-size: 18px;
     color: white;
+    transition: transform 0.2s;
+}
+
+.bell-click:hover {
+    transform: scale(1.1);
 }
 
 .notification-dot {
     position: absolute;
-    top: -8px;
-    right: 8px;
-    min-width: 18px;
-    height: 18px;
+    top: 6px;
+    right: 10px;
+    min-width: 16px;
+    height: 16px;
     background-color: #ff4444;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid white;
+    border: 2px solid #1E3A8A;
 }
 
 .notification-count {
@@ -90,7 +176,7 @@
 }
 
 .notification-dropdown::before {
-    content: 'Notificacoes';
+    content: 'Notificações';
     display: block;
     padding: 12px 15px;
     background-color: #f8f9fa;
@@ -193,4 +279,84 @@
 
 .notification-dropdown::-webkit-scrollbar-thumb:hover {
     background: #555;
+}
+
+/* ==========================================
+   GRUPOS RECOLHÍVEIS
+========================================== */
+.sidebar-group {
+    margin: 4px 0;
+}
+
+.sidebar-group-header {
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+}
+
+.sidebar-group-header .sidebar-item-content {
+    flex: 1;
+}
+
+/* Seta que gira */
+.seta-grupo {
+    margin-left: auto;
+    margin-right: 16px;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    transition: transform 0.3s ease;
+}
+
+.seta-grupo.aberta {
+    transform: rotate(180deg);
+}
+
+.sidebar-group-header.ativo .sidebar-icon,
+.sidebar-group-header.ativo .sidebar-text {
+    color: #ecedee;
+}
+
+/* Container dos subitens (animação de abrir/fechar) */
+.sidebar-group-items {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-group-items.aberto {
+    max-height: 500px;
+}
+
+/* Subitens (sem ícone, indentados, com linha separadora) */
+.sidebar-subitem {
+    display: block;
+    padding: 10px 16px 10px 48px;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+}
+
+.sidebar-group-items .sidebar-subitem:last-child {
+    border-bottom: none;
+}
+
+.sidebar-subitem:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    padding-left: 52px;
+}
+
+/* Subitem da página atual */
+.sidebar-subitem.active {
+    color: #eaeaec;
+    font-weight: 600;
+    background: rgba(79, 209, 197, 0.08);
+    border-left: 3px solid #edf0ee;
+    padding-left: 45px;
 }

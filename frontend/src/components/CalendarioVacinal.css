@@ -1,11 +1,11 @@
 /* ===== CONTAINER PRINCIPAL ===== */
 .calendario-container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 20px;
 }
 
-/* ===== NOTIFICACOES ===== */
+/* ===== NOTIFICAÇÕES ===== */
 .notification {
     position: fixed;
     top: 20px;
@@ -120,15 +120,337 @@
     border-radius: 20px;
 }
 
-/* ===== GRID DE CARDS ===== */
-.calendario-grid {
+/* ===== CALENDÁRIO MURAL ===== */
+.calendario-mural-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    margin-bottom: 32px;
+    overflow: hidden;
+}
+
+.calendario-mural-card .card-body {
+    padding: 24px;
+}
+
+.calendario-navegacao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.mes-ano-titulo {
+    margin: 0;
+    color: #1E3A8A;
+    font-weight: 700;
+    font-size: 1.8rem;
+    text-transform: capitalize;
+}
+
+.navegacao-botoes {
+    display: flex;
+    gap: 8px;
+}
+
+.calendario-grid-mural {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dias-semana-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background-color: #1E3A8A;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.dia-semana {
+    padding: 12px;
+    text-align: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dia-semana:last-child {
+    border-right: none;
+}
+
+.dias-mes-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background-color: #ffffff;
+}
+
+.dia-celula {
+    min-height: 100px;
+    padding: 8px;
+    border-right: 1px solid #e9ecef;
+    border-bottom: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    position: relative;
+}
+
+.dia-celula:nth-child(7n) {
+    border-right: none;
+}
+
+.dia-celula.vazio {
+    background-color: #f8f9fa;
+    cursor: default;
+}
+
+.dia-celula:hover:not(.vazio) {
+    background-color: #f0f7ff;
+}
+
+.dia-celula.hoje {
+    background-color: #fff3cd;
+    border: 2px solid #ffc107;
+}
+
+.dia-celula.selecionado {
+    background-color: #e7f1ff;
+    border: 2px solid #0d6efd;
+}
+
+.dia-numero {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    font-weight: 600;
+    font-size: 14px;
+    color: #212529;
+    margin-bottom: 4px;
+}
+
+.dia-celula.hoje .dia-numero {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.dia-celula.selecionado .dia-numero {
+    background-color: #0d6efd;
+    color: white;
+}
+
+.vacinas-do-dia {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 4px;
+}
+
+.vacina-mini-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background-color: #e7f1ff;
+    color: #0d6efd;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border: 1px solid #b6d4fe;
+}
+
+.vacina-mini-badge:hover {
+    background-color: #cfe2ff;
+}
+
+.vacina-mini-badge svg {
+    flex-shrink: 0;
+}
+
+.mais-vacinas {
+    font-size: 10px;
+    color: #6c757d;
+    font-weight: 600;
+    text-align: center;
+}
+
+.dia-selecionado-info {
+    margin-top: 20px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    border-left: 5px solid #0d6efd;
+}
+
+.dia-selecionado-info h5 {
+    margin: 0 0 16px 0;
+    color: #1E3A8A;
+    font-weight: 700;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 12px;
+}
+
+.texto-quantidade {
+    color: #495057;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+}
+
+.texto-quantidade svg {
+    color: #0d6efd;
+}
+
+.vacinas-dia-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vacina-dia-item {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: box-shadow 0.2s;
+}
+
+.vacina-dia-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.vacina-dia-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #e9ecef;
+}
+
+.vacina-dia-nome {
+    display: flex;
+    align-items: center;
+    color: #1E3A8A;
+    font-size: 15px;
+}
+
+.vacina-dia-nome svg {
+    color: #0d6efd;
+}
+
+.vacina-dia-dose {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.vacina-dia-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vacina-dia-detalhe {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: #495057;
+    padding: 4px 0;
+}
+
+.vacina-dia-detalhe svg {
+    color: #6c757d;
+    min-width: 16px;
+}
+
+.vacina-dia-detalhe strong {
+    color: #212529;
+    margin-right: 4px;
+}
+
+.vacina-dia-detalhe.observacao {
+    background-color: #f0f7ff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border-left: 3px solid #0dcaf0;
+    margin-top: 4px;
+}
+
+/* ==========================================
+   ✅ BOTÕES DE AÇÃO NO CALENDÁRIO (PILL - ESTILO EXATO)
+========================================== */
+.vacina-dia-acoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e9ecef;
+    justify-content: flex-end;
+}
+
+.vacina-dia-acoes .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px 22px !important;
+    border-radius: 30px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.vacina-dia-acoes .btn svg {
+    font-size: 15px !important;
+    stroke-width: 2 !important;
+}
+
+.vacina-dia-acoes .btn-info {
+    background-color: #e7f1ff !important;
+    color: #0d6efd !important;
+}
+
+.vacina-dia-acoes .btn-info:hover {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3) !important;
+    transform: translateY(-1px) !important;
+}
+
+.vacina-dia-acoes .btn-danger {
+    background-color: #fde8e8 !important;
+    color: #dc3545 !important;
+}
+
+.vacina-dia-acoes .btn-danger:hover {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* ===== CARDS INFERIORES ===== */
+.calendario-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
     margin-top: 10px;
 }
 
-/* ===== CARD ===== */
 .calendario-card {
     border: none;
     border-radius: 12px;
@@ -142,7 +464,6 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-/* ===== CARD HEADER ===== */
 .calendario-card-header {
     display: flex;
     justify-content: space-between;
@@ -185,7 +506,6 @@
     background-color: #0d6efd;
 }
 
-/* ===== CARD BODY ===== */
 .calendario-card .card-body {
     padding: 15px 20px;
 }
@@ -234,34 +554,59 @@
     font-size: 13px;
 }
 
-/* ===== CARD FOOTER ===== */
+/* ==========================================
+   ✅ BOTÕES NO FOOTER DOS CARDS (PILL - ESTILO EXATO)
+========================================== */
 .calendario-card-footer {
     display: flex;
-    gap: 8px;
-    padding: 12px 20px;
+    gap: 12px;
+    padding: 14px 20px;
     background-color: #f8f9fa;
     border-top: 1px solid #e9ecef;
 }
 
 .calendario-card-footer .btn {
-    flex: 1;
-    font-size: 13px;
-    padding: 6px 12px;
+    flex: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 12px 20px !important;
+    border-radius: 30px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.calendario-card-footer .btn svg {
+    font-size: 16px !important;
+    stroke-width: 2 !important;
 }
 
 .calendario-card-footer .btn-info {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-    color: white;
+    background-color: #e7f1ff !important;
+    color: #0d6efd !important;
 }
 
 .calendario-card-footer .btn-info:hover {
-    background-color: #0b5ed7;
-    border-color: #0a58ca;
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3) !important;
+    transform: translateY(-1px) !important;
+}
+
+.calendario-card-footer .btn-danger {
+    background-color: #fde8e8 !important;
+    color: #dc3545 !important;
 }
 
 .calendario-card-footer .btn-danger:hover {
-    background-color: #bb2d3b;
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+    transform: translateY(-1px) !important;
 }
 
 /* ===== EMPTY STATE ===== */
@@ -290,26 +635,30 @@
     width: 90%;
 }
 
-.calendario-modal-theme .modal-header {
-    background-color: #212529;
-    color: white;
-    border-bottom: 1px solid #000;
-    border-radius: 0;
+.calendario-modal-theme .modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-.calendario-modal-theme .modal-title {
-    color: white;
+.calendario-modal-theme .modal-header {
+    background-color: #0d6efd !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 12px 12px 0 0;
+}
+
+.calendario-modal-theme .modal-header .modal-title {
+    color: #ffffff !important;
     font-weight: 600;
 }
 
-.calendario-modal-theme .btn-close {
-    filter: invert(1) grayscale(100%) brightness(200%);
+.calendario-modal-theme .modal-header .btn-close {
+    filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
 }
 
-.calendario-modal-theme .modal-content {
-    border-radius: 0;
-    border: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+.calendario-modal-theme .modal-header .btn-close:hover {
+    opacity: 0.8 !important;
 }
 
 .calendario-modal-theme .modal-body {
@@ -378,7 +727,7 @@
         min-width: 100%;
     }
 
-    .calendario-grid {
+    .calendario-cards-grid {
         grid-template-columns: 1fr;
         gap: 15px;
     }
@@ -396,6 +745,49 @@
     .custom-modal-widthcal {
         max-width: 95%;
         width: 95%;
+    }
+
+    .calendario-navegacao {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .mes-ano-titulo {
+        font-size: 1.4rem;
+    }
+
+    .dia-celula {
+        min-height: 70px;
+        padding: 4px;
+    }
+
+    .dia-numero {
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+        font-size: 11px;
+    }
+
+    .vacina-mini-badge {
+        font-size: 8px;
+        padding: 2px 4px;
+    }
+
+    .calendario-card-footer {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .calendario-card-footer .btn {
+        width: 100% !important;
+    }
+
+    .vacina-dia-acoes {
+        flex-direction: column;
+    }
+
+    .vacina-dia-acoes .btn {
+        width: 100% !important;
     }
 }
 
@@ -417,15 +809,28 @@
     }
 
     .calendario-card-footer {
-        flex-direction: column;
-        gap: 6px;
+        padding: 10px 15px;
     }
 
     .calendario-card-footer .btn {
-        width: 100%;
+        padding: 8px 12px !important;
+        font-size: 12px !important;
     }
 
     .info-item .info-value {
         font-size: 13px;
+    }
+
+    .dia-semana {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .dia-celula {
+        min-height: 60px;
+    }
+
+    .vacinas-do-dia {
+        display: none;
     }
 }
